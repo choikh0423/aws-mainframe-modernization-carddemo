@@ -206,6 +206,8 @@ CardDemo includes several optional modules that extend the base functionality:
 
 ## Running Batch Jobs
 
+For the full end-of-day runbook (flow diagram, phase-by-phase job details, CA-7 dependencies, key datasets and recovery/rerun notes), see [Daily Batch Cycle Runbook](./docs/DAILY_BATCH_CYCLE.md).
+
 Execute the following JCLs in sequence to run the full batch process:
 
 | Jobname  | Purpose                                             | Optional Module |
