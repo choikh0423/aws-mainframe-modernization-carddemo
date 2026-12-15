@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSBC — FRD — MonthlyInterestCalculation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.mermaid) {
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          primaryColor: "#ffffff", primaryBorderColor: "#db0011", primaryTextColor: "#000000",
+          lineColor: "#333333", fontFamily: "Univers Next for HSBC, Arial, Helvetica, sans-serif"
+        }
+      });
+    }
+  });
+</script>
+<style>
+  :root {
+    --hsbc-red: #db0011; --hsbc-red-dark: #af000d; --black: #000000;
+    --ink: #333333; --muted: #767676; --line: #d7d8d6; --bg: #ffffff;
+    --panel: #f3f3f3; --panel-2: #ededed;
+    --warn-bg: #fbe9ea; --warn-line: #db0011;
+    --tag-batch: #000000; --tag-online: #00847f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Univers Next for HSBC", "Univers", Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+  a { color: var(--hsbc-red); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Brand bar */
+  .brand-bar { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .brand-bar .inner { max-width: 1080px; margin: 0 auto; padding: 14px 40px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { height: 28px; width: auto; display: block; }
+  .brand .wordmark { font-weight: 700; font-size: 1.35em; letter-spacing: 0.02em; color: var(--black); line-height: 1; }
+  .brand .division { border-left: 1px solid var(--line); padding-left: 12px; margin-left: 4px; font-size: 0.82em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .classification { font-size: 0.72em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hsbc-red); border: 1px solid var(--hsbc-red); padding: 3px 10px; }
+  .red-rule { height: 4px; background: var(--hsbc-red); }
+
+  .page { max-width: 1080px; margin: 0 auto; padding: 32px 40px 80px; }
+
+  header.doc-head { padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .doc-kicker { font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.12em; color: var(--hsbc-red); font-weight: 700; margin-bottom: 8px; }
+  h1 { font-size: 2em; font-weight: 300; margin: 0 0 6px; color: var(--black); letter-spacing: -0.01em; }
+  h1 strong { font-weight: 700; }
+  h2 { font-size: 1.25em; font-weight: 700; margin: 44px 0 12px; padding: 0 0 6px 14px; border-left: 4px solid var(--hsbc-red); border-bottom: 1px solid var(--line); color: var(--black); }
+  h3 { font-size: 1.02em; font-weight: 700; margin: 24px 0 8px; color: var(--black); }
+  .subtitle { color: var(--muted); font-size: 0.98em; }
+
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 0; color: #fff; font-size: 0.5em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; vertical-align: middle; position: relative; top: -4px; }
+  .tag.batch { background: var(--tag-batch); }
+  .tag.online { background: var(--tag-online); }
+
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92em; }
+  th, td { border: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--black); color: #fff; font-weight: 700; font-size: 0.85em; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 2px solid var(--hsbc-red); }
+  tr:nth-child(even) td { background: var(--panel); }
+  code, .mono { font-family: "Consolas", "Menlo", monospace; font-size: 0.93em; background: var(--panel-2); padding: 1px 4px; border-radius: 0; color: var(--black); }
+
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 16px 0; }
+  .meta-grid .cell { background: var(--panel); border-top: 3px solid var(--hsbc-red); padding: 10px 12px; }
+  .meta-grid .cell .k { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .meta-grid .cell .v { font-weight: 700; color: var(--black); }
+
+  .note { background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: 10px 14px; margin: 14px 0; font-size: 0.92em; color: var(--black); }
+  .guidance { color: var(--muted); font-style: italic; font-size: 0.9em; }
+  .diagram { background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--hsbc-red); padding: 16px; overflow-x: auto; }
+
+  nav.toc { background: var(--panel); border-left: 4px solid var(--black); padding: 12px 20px; font-size: 0.92em; }
+  nav.toc strong { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em; color: var(--black); }
+  nav.toc ol { margin: 6px 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc li { break-inside: avoid; }
+  nav.toc a { color: var(--ink); }
+  nav.toc a:hover { color: var(--hsbc-red); }
+
+  footer { margin-top: 60px; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 0.82em; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  footer .legal { max-width: 70%; }
+  footer .brand svg { height: 18px; }
+  footer .brand .wordmark { font-size: 0.95em; }
+
+  @media print {
+    .page { padding: 0 0 40px; }
+    h2 { break-after: avoid; }
+    table, .diagram, .note { break-inside: avoid; }
+  }
+</style>
+<style>
+  td, th, .cell .v, code, .mono { overflow-wrap: anywhere; }
+  th { overflow-wrap: normal; word-break: keep-all; }
+  td.id, td.nw { white-space: nowrap; }
+  .diagram svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+
+<div class="brand-bar">
+  <div class="inner">
+    <div class="brand">
+      <svg viewBox="0 0 400 200" role="img" aria-label="HSBC">
+        <polygon points="0,100 100,0 100,200" fill="#db0011"/>
+        <polygon points="400,100 300,0 300,200" fill="#db0011"/>
+        <polygon points="100,0 300,0 200,100" fill="#db0011"/>
+        <polygon points="100,200 300,200 200,100" fill="#db0011"/>
+        <polygon points="100,0 200,100 100,200" fill="#ffffff"/>
+        <polygon points="300,0 200,100 300,200" fill="#ffffff"/>
+      </svg>
+      <span class="wordmark">HSBC UK</span>
+      <span class="division">Wealth &amp; Personal Banking Technology &mdash; Mainframe Modernisation</span>
+    </div>
+    <span class="classification">Internal</span>
+  </div>
+</div>
+<div class="red-rule"></div>
+
+<div class="page">
+
+<header class="doc-head">
+  <div class="doc-kicker">Functional Requirement Document</div>
+  <h1><strong>MonthlyInterestCalculation</strong> <span class="tag batch">Batch</span></h1>
+  <div class="subtitle">Monthly interest calculation and merge of interest transactions into the card transaction file: <code>CBACT04C</code> prices each credit card balance category at its interest-rate group in <code>DISCGRP</code>, posts total interest to <code>ACCTDATA</code> and writes system interest transactions to <code>SYSTRAN</code>; <code>COMBTRAN</code> merges them into the <code>TRANSACT</code> master while CICS files are closed.</div>
+</header>
+
+<div class="meta-grid">
+  <div class="cell"><div class="k">Stream type</div><div class="v">Batch cycle</div></div>
+  <div class="cell"><div class="k">Application</div><div class="v">CARDDEMO</div></div>
+  <div class="cell"><div class="k">Scheduler table / CICS group</div><div class="v">Control-M folder <code>MONTHLY-InterestCalculation</code> (<code>app/scheduler/CardDemo.controlm:64-92</code>); no CA-7 entry. CICS group <code>CARDDEMO</code>, region <code>CICSAWSA</code>.</div></div>
+  <div class="cell"><div class="k">Owner</div><div class="v">WPB Cards Technology &ndash; Batch Services (job owner); Cards Operations (run &amp; support); Card Account Servicing (business owner) (A-02)</div></div>
+  <div class="cell"><div class="k">Run window / availability</div><div class="v">Latest submission 23:00 (<code>TIMETO</code>); no start time or SLA in source. Online CICS files closed <code>CLOSEFIL</code> &rarr; <code>OPENFIL</code>.</div></div>
+  <div class="cell"><div class="k">Calendar / frequency</div><div class="v">Monthly; JAN&ndash;DEC all flagged, <code>RULE_BASED_CALENDARS NAME="*"</code>; day of month not defined in source (Q-01).</div></div>
+  <div class="cell"><div class="k">Criticality</div><div class="v">Control-M <code>CRITICAL="0"</code>, MAXRERUN 5, MAXWAIT 7. HSBC UK view: high &mdash; supports UK credit card servicing (PRA SS1/21 / FCA PS21/3) (A-05).</div></div>
+  <div class="cell"><div class="k">Doc status</div><div class="v">DRAFT</div></div>
+</div>
+
+<table>
+  <tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr>
+  <tr><td>0.1</td><td class="nw">2026-12-15</td><td>Devin</td><td>Initial draft, verified against branch <code>devin/carddemo-integration</code></td></tr>
+</table>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#purpose">Business purpose</a></li>
+    <li><a href="#flow">Flow diagram</a></li>
+    <li><a href="#inventory">Job / screen inventory</a></li>
+    <li><a href="#dependencies">Dependencies</a></li>
+    <li><a href="#requirements">Functional requirements</a></li>
+    <li><a href="#restart">Restart, recovery &amp; error handling</a></li>
+    <li><a href="#nfr">Non-functional requirements</a></li>
+    <li><a href="#interfaces">Interfaces &amp; data layouts</a></li>
+    <li><a href="#security">Security &amp; access</a></li>
+    <li><a href="#target">Target-state mapping</a></li>
+    <li><a href="#open">Assumptions, debt &amp; open questions</a></li>
+  </ol>
+</nav>
+
+<h2 id="purpose">1. Business purpose</h2>
+<p>In the HSBC UK Bank plc reading of CardDemo (A-01), <strong>MonthlyInterestCalculation</strong> is the month-end interest billing cycle for Wealth and Personal Banking (WPB) UK credit cards. Once a month it calculates interest in GBP (A-04) on each customer credit card account's category balances (purchases, cash advances, balance transfers and other balance categories held in <code>TCATBALF</code>), adds the total interest to the card account balance in <code>ACCTDATA</code>, resets the statement-cycle debit and credit totals, and merges the resulting interest transactions into the card transaction master (<code>TRANSACT</code>) so they appear on periodic statements and in colleague servicing screens.</p>
+<p>In sequence, <code>CLOSEFIL</code> instructs CICS region <code>CICSAWSA</code> to close the shared online card files so batch gains exclusive VSAM access. <code>INTCALC</code> executes <code>CBACT04C</code>, which reads every category balance in <code>TCATBALF</code> in account, transaction-type and category order. For each balance it looks up the account's interest-rate group (disclosure group) in <code>DISCGRP</code>, falling back to the <code>DEFAULT</code> group when a specific rate is absent, and computes <code>balance &times; rate &divide; 1200</code> (truncated to two decimal places). It writes one <code>System</code>-sourced interest transaction per priced category to a new <code>SYSTRAN</code> generation, tagged with the card PAN from <code>CARDXREF</code>, adds the account's total interest to <code>ACCT-CURR-BAL</code> and zeroes <code>ACCT-CURR-CYC-CREDIT</code> and <code>ACCT-CURR-CYC-DEBIT</code>. <code>COMBTRAN</code> then sorts the new interest transactions together with the latest transaction-master backup (<code>TRANSACT.BKUP(0)</code>) by transaction id and loads the combined file into the <code>TRANSACT</code> KSDS. <code>WAITSTEP</code> pauses for 36 seconds and <code>OPENFIL</code> reopens the CICS files so colleagues can resume servicing.</p>
+<p>If the chain does not run, WPB credit card accounts are not charged monthly interest, current-cycle debit and credit totals carry into the next billing cycle, and interest transactions are missing from <code>TRANSACT</code>, which feeds the monthly Consumer Credit Act 1974 s.78 statement job (<code>CREASTMT</code>) and the online transaction screens (<code>CT00</code>/<code>CT01</code>). If it runs twice, customers are charged interest twice: nothing in <code>CBACT04C</code> marks a balance or cycle as already billed (FR-15, Q-06). Either failure creates direct customer harm and regulatory exposure under FCA CONC and Consumer Duty (PRIN 2A).</p>
+<table>
+  <tr><th>Business capability</th><th>How this stream serves it</th></tr>
+  <tr><td>UK credit card interest billing</td><td>Prices each card account's balance categories at its disclosure-group interest rate and posts the total to the account's current balance (<code>app/cbl/CBACT04C.cbl:462-470</code>, <code>:350-356</code>).</td></tr>
+  <tr><td>Card transaction history &amp; periodic statements</td><td>Creates one <code>CVTRA05Y</code> interest transaction (type <code>01</code>, category <code>0005</code>, source <code>System</code>, description <code>Int. for a/c </code> + account id) per priced category and merges it into <code>TRANSACT</code> for <code>CREASTMT</code> (<code>app/jcl/CREASTMT.JCL:45</code>) and colleague screens <code>CT00</code>/<code>CT01</code> (<code>CBACT04C.cbl:482-500</code>; <code>app/jcl/COMBTRAN.jcl:22-48</code>).</td></tr>
+  <tr><td>Statement-cycle reset</td><td>Resets <code>ACCT-CURR-CYC-CREDIT</code> and <code>ACCT-CURR-CYC-DEBIT</code> to zero when each card account is updated (<code>CBACT04C.cbl:353-354</code>).</td></tr>
+  <tr><td>Interest-rate governance</td><td>Keeps rates in reference data (<code>DISCGRP</code>, keyed by account group, transaction type and category, with a mandatory <code>DEFAULT</code> fallback) rather than in COBOL code, enabling controlled repricing across card products (<code>CBACT04C.cbl:415-460</code>; <code>app/cpy/CVTRA02Y.cpy:5-9</code>).</td></tr>
+  <tr><td>Online servicing availability</td><td>Closes CICS card files before batch updates and reopens them afterwards so batch holds exclusive VSAM access (<code>app/jcl/CLOSEFIL.jcl:26-30</code>, <code>app/jcl/OPENFIL.jcl:26-30</code>).</td></tr>
+</table>
+
+<h2 id="flow">2. Flow diagram</h2>
+<h3>2.1 Job chain and scheduler gating</h3>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    START(["Control-M order date ODATE<br/>folder MONTHLY-InterestCalculation<br/>TIMETO 23:00, MAXRERUN 5, MAXWAIT 7"]) --> A
+    A["CLOSEFIL<br/>step CLCIFIL PGM=SDSF<br/>CEMT SET FIL CLO on CICSAWSA"] -->|"ends OK: +MONTHLY-InterestCalculation-CLOSEFIL"| B
+    B["INTCALC<br/>STEP15 PGM=CBACT04C PARM='2022071800'"] -->|"ends OK: +MONTHLY-InterestCalculation-INTCALC<br/>deletes -CLOSEFIL"| C
+    C["COMBTRAN<br/>STEP05R PGM=SORT, then STEP10 PGM=IDCAMS REPRO<br/>no COND= on STEP10"] -->|"ends OK: +MONTHLY-InterestCalculation-COMBTRAN<br/>deletes -INTCALC"| D
+    D["WAITSTEP<br/>step WAIT PGM=COBSWAIT, CALL MVSWAIT<br/>SYSIN 00003600 = 36 s"] -->|"ends OK: +MONTHLY-InterestCalculation-WAITSTEP<br/>deletes -COMBTRAN"| E
+    E["OPENFIL<br/>step OPCIFIL PGM=SDSF<br/>CEMT SET FIL OPE on CICSAWSA"] -->|"deletes -WAITSTEP; posts no OUTCOND"| END(["End of folder"])
+    B -. "U0999 abend: NOTOK" .-> HOLD["Chain held, CICS files stay closed<br/>Cards Operations fix + rerun (MAXRERUN 5)"]
+    C -. "completion code not 0: NOTOK" .-> HOLD
+    classDef ext stroke-dasharray: 5 5,color:#767676;
+    class HOLD ext;
+</pre>
+</div>
+<h3>2.2 Data flow of INTCALC and COMBTRAN</h3>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    T1[("TCATBALF KSDS<br/>balances by category")] -->|"read sequential"| B
+    T2[("CARDXREF KSDS + AIX PATH<br/>card-to-account link")] -->|"read by acct id"| B
+    T3[("DISCGRP KSDS<br/>interest-rate groups")] -->|"read, DEFAULT fallback"| B
+    B["INTCALC<br/>CBACT04C"] <-->|"read + REWRITE"| T4[("ACCTDATA KSDS<br/>credit card accounts")]
+    B -->|"write"| S[("SYSTRAN(+1)<br/>GDG F/350")]
+    S -->|"SORTIN 2: SYSTRAN(0)"| C["COMBTRAN<br/>STEP05R SORT"]
+    K[("TRANSACT.BKUP(0) GDG<br/>written by TRANBKP,<br/>not in this folder")] -->|"SORTIN 1"| C
+    C -->|"SORTOUT"| M[("TRANSACT.COMBINED(+1)<br/>GDG")]
+    M -->|"STEP10 REPRO"| V[("TRANSACT VSAM KSDS<br/>card transactions")]
+    classDef ext stroke-dasharray: 5 5,color:#767676;
+    class K ext;
+</pre>
+</div>
+<div class="note"><strong>Gating conditions:</strong> The chain is defined only in Control-M (<code>app/scheduler/CardDemo.controlm:64-92</code>). <code>CLOSEFIL</code> has no <code>INCOND</code> and adds <code>MONTHLY-InterestCalculation-CLOSEFIL</code> (<code>:65-66</code>). Each subsequent job waits on a single <code>INCOND</code> matching its predecessor's <code>OUTCOND</code> for the same <code>ODATE</code> (<code>AND_OR="A"</code>), deletes that condition (<code>SIGN="-"</code>) and adds its own (<code>SIGN="+"</code>): <code>INTCALC</code> <code>:70-72</code>, <code>COMBTRAN</code> <code>:76-78</code>, <code>WAITSTEP</code> <code>:82-84</code>, <code>OPENFIL</code> <code>:88-89</code>. <code>OPENFIL</code> posts no <code>OUTCOND</code>, ending the folder. Control-M posts an <code>OUTCOND</code> only when a job ends OK; the XML has no <code>ON/DO</code> or <code>MAXRC</code> override, so an <code>INTCALC</code> user abend <code>U0999</code> or a non-zero <code>COMBTRAN</code> return code holds the chain with CICS files still closed. Neither <code>INTCALC.jcl</code> nor <code>COMBTRAN.jcl</code> carries a <code>COND=</code> parameter (<code>app/jcl/INTCALC.jcl:22</code>, <code>app/jcl/COMBTRAN.jcl:22,41</code>), so <code>COMBTRAN STEP10</code> still runs even if <code>STEP05R</code> (SORT) returns non-zero (skipped only on abend). No triggers, quantitative resources or cross-folder conditions exist.<br><strong>Scheduler and script discrepancies:</strong> CA-7 (<code>app/scheduler/CardDemo.ca7</code>) has no <code>INTCALC</code> or <code>COMBTRAN</code> definition. The dashed <code>TRANSACT.BKUP(0)</code> node appears because <code>COMBTRAN</code>'s <code>SORTIN</code> reads it, not because this folder schedules <code>TRANBKP</code> (Q-04). <code>scripts/run_interest_calc.sh:14-34</code> submits a different sequence (<code>CLOSEFIL &rarr; INTCALC &rarr; TRANBKP &rarr; COMBTRAN &rarr; TRANIDX &rarr; OPENFIL</code>, no <code>WAITSTEP</code>); this FRD follows Control-M and records the script under Q-04.</div>
+
+<h2 id="inventory">3. Job / screen inventory</h2>
+<table>
+  <colgroup><col style="width:6%"><col style="width:11%"><col style="width:16%"><col style="width:37%"><col style="width:30%"></colgroup>
+  <tr><th>Order</th><th>Job / Tranid</th><th>Program(s)</th><th>Function</th><th>Restart point / entry condition</th></tr>
+  <tr><td>1</td><td class="mono">CLOSEFIL</td><td class="mono">SDSF (step CLCIFIL)</td><td>Issues <code>/F CICSAWSA,'CEMT SET FIL(x) CLO'</code> for <code>TRANSACT</code>, <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code> and <code>USRSEC</code> so batch can open the VSAM datasets (<code>app/jcl/CLOSEFIL.jcl:22-30</code>). <code>DISCGRP</code> and <code>TCATBALF</code> are not CICS files. <code>README.md:313</code> wrongly lists <code>IEFBR14</code>; the JCL runs <code>SDSF</code> and is authoritative.</td><td>First job of the folder, no <code>INCOND</code> (<code>app/scheduler/CardDemo.controlm:65-68</code>). Idempotent; safe to rerun from the top.</td></tr>
+  <tr><td>2</td><td class="mono">INTCALC</td><td class="mono">CBACT04C (step STEP15)</td><td>Interest calculator. Reads <code>TCATBALF</code> sequentially and <code>XREFFILE</code>, <code>ACCTFILE</code> and <code>DISCGRP</code> randomly; writes interest transactions to <code>SYSTRAN(+1)</code> and rewrites card account balances (<code>app/jcl/INTCALC.jcl:22-41</code>; <code>app/cbl/CBACT04C.cbl:180-232</code>).</td><td><code>INCOND MONTHLY-InterestCalculation-CLOSEFIL</code> (<code>CardDemo.controlm:70</code>). <code>PARM</code> is a 10-character run date (<code>INTCALC.jcl:22</code>). No checkpoint: a cold rerun charges already-updated accounts a second time (FR-15, &sect;6.3).</td></tr>
+  <tr><td>3</td><td class="mono">COMBTRAN</td><td class="mono">SORT (STEP05R), IDCAMS (STEP10)</td><td>Sorts <code>TRANSACT.BKUP(0)</code> concatenated with <code>SYSTRAN(0)</code> ascending on <code>TRAN-ID</code> into <code>TRANSACT.COMBINED(+1)</code>, then runs <code>REPRO</code> into the <code>TRANSACT</code> KSDS (<code>app/jcl/COMBTRAN.jcl:22-48</code>).</td><td><code>INCOND MONTHLY-InterestCalculation-INTCALC</code> (<code>CardDemo.controlm:76</code>). Requires <code>SYSTRAN(0)</code> and a current <code>TRANSACT.BKUP(0)</code>. <code>REPRO</code> into a non-empty master fails on duplicate keys (Q-05).</td></tr>
+  <tr><td>4</td><td class="mono">WAITSTEP</td><td class="mono">COBSWAIT &rarr; MVSWAIT (step WAIT)</td><td>Pauses for the <code>SYSIN</code> duration in centiseconds: <code>00003600</code> = 36 seconds (<code>app/jcl/WAITSTEP.jcl:22-26</code>; <code>app/cbl/COBSWAIT.cbl:36-38</code>; <code>app/asm/MVSWAIT.asm:17-27</code>). <code>MVSWAIT</code> expands macro <code>ASMWAIT</code> to <code>STIMER WAIT,BINTVL=</code> (<code>app/maclib/ASMWAIT.mac:19</code>).</td><td><code>INCOND MONTHLY-InterestCalculation-COMBTRAN</code> (<code>CardDemo.controlm:82</code>). Stateless; safe to rerun.</td></tr>
+  <tr><td>5</td><td class="mono">OPENFIL</td><td class="mono">SDSF (step OPCIFIL)</td><td>Issues <code>/F CICSAWSA,'CEMT SET FIL(x) OPE'</code> for the same five CICS files (<code>app/jcl/OPENFIL.jcl:22-30</code>). <code>README.md:318</code> wrongly lists <code>IEFBR14</code>; the JCL wins.</td><td><code>INCOND MONTHLY-InterestCalculation-WAITSTEP</code>; posts no <code>OUTCOND</code>, ending the folder (<code>CardDemo.controlm:88-91</code>). Idempotent.</td></tr>
+</table>
+<p>The index job sequence (<code>CLOSEFIL &rarr; INTCALC &rarr; COMBTRAN &rarr; WAITSTEP &rarr; OPENFIL</code>) matches the Control-M folder. Two other repository sources differ: the README job table lists <code>POSTTRAN &rarr; INTCALC &rarr; TRANBKP &rarr; COMBTRAN</code> (<code>README.md:225-228</code>), and <code>scripts/run_interest_calc.sh:14-34</code> submits <code>CLOSEFIL &rarr; INTCALC &rarr; TRANBKP &rarr; COMBTRAN &rarr; TRANIDX &rarr; OPENFIL</code> via FTP-to-JES with no <code>WAITSTEP</code>, <code>sleep 5</code> between most jobs (none between <code>TRANBKP</code> and <code>COMBTRAN</code>) and no return-code checks. See Q-04.</p>
+
+<h2 id="dependencies">4. Dependencies</h2>
+<h3>4.1 DB2 tables</h3>
+<table>
+  <tr><th>Table</th><th>Access</th><th>Used by</th><th>Notes</th></tr>
+  <tr><td class="mono">(none)</td><td>&mdash;</td><td class="mono">&mdash;</td><td>This chain uses VSAM datasets and GDGs only. <code>CBACT04C</code> contains no <code>EXEC SQL</code>; its only DB2-related detail is the 26-character DB2-format timestamp built in <code>Z-GET-DB2-FORMAT-TIMESTAMP</code> (<code>app/cbl/CBACT04C.cbl:613-626</code>).</td></tr>
+</table>
+<h3>4.2 VSAM files &amp; datasets</h3>
+<table>
+  <colgroup><col style="width:24%"><col style="width:15%"><col style="width:11%"><col style="width:14%"><col style="width:36%"></colgroup>
+  <tr><th>Dataset</th><th>Type</th><th>Access</th><th>Used by</th><th>Notes</th></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS</td><td>KSDS, key 17 (acct 11 + type 2 + cat 4)</td><td>R (sequential)</td><td class="mono">CBACT04C (DD TCATBALF)</td><td>Balances by category. <code>app/jcl/INTCALC.jcl:27-28</code>; <code>CBACT04C.cbl:28-32,61-67</code>; layout <code>CVTRA01Y</code>. Not a CICS file, so <code>CLOSEFIL</code> does not close it.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS</td><td>KSDS, key 16 (card PAN)</td><td>R (random, alternate key)</td><td class="mono">CBACT04C (DD XREFFILE)</td><td>Card-to-account-to-customer link. <code>INTCALC.jcl:29-30</code>; <code>CBACT04C.cbl:34-39</code>; read with <code>KEY IS FD-XREF-ACCT-ID</code> (<code>:394-395</code>). CICS file <code>CCXREF</code> (<code>app/csd/CARDDEMO.CSD:37-39</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CARDXREF.VSAM.AIX.PATH</td><td>AIX path on account id</td><td>R</td><td class="mono">CBACT04C (DD XREFFIL1)</td><td><code>INTCALC.jcl:31-32</code>; alternate-key path for <code>ALTERNATE RECORD KEY IS FD-XREF-ACCT-ID</code> (<code>CBACT04C.cbl:38</code>). CICS file <code>CXACAIX</code> (<code>CARDDEMO.CSD:63-65</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS</td><td>KSDS, key 11 (account id)</td><td>R+W (random read, REWRITE)</td><td class="mono">CBACT04C (DD ACCTFILE)</td><td>Credit card account master. <code>INTCALC.jcl:33-34</code>; <code>CBACT04C.cbl:41-45,291,356</code>; layout <code>CVACT01Y</code>. CICS file <code>ACCTDAT</code> (<code>CARDDEMO.CSD:1-2</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.DISCGRP.VSAM.KSDS</td><td>KSDS, key 16 (group 10 + type 2 + cat 4)</td><td>R (random)</td><td class="mono">CBACT04C (DD DISCGRP)</td><td>Interest-rate groups. <code>INTCALC.jcl:35-36</code>; <code>CBACT04C.cbl:47-51,76-82</code>. Requires a <code>DEFAULT</code> row for every type/category in use (FR-07). Not a CICS file.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.SYSTRAN(+1) / (0)</td><td>GDG LIMIT(5) SCRATCH; PS RECFM=F LRECL=350</td><td>W by INTCALC, R by COMBTRAN</td><td class="mono">CBACT04C (DD TRANSACT), SORT (SORTIN)</td><td><code>INTCALC.jcl:37-41</code> (<code>DISP=(NEW,CATLG,DELETE)</code>); <code>COMBTRAN.jcl:25-26</code>; base defined in <code>app/jcl/DEFGDGB.jcl:48-52</code>. The <code>INTCALC</code> DD is named <code>TRANSACT</code> but writes to <code>SYSTRAN(+1)</code>, not the master.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.BKUP(0)</td><td>GDG LIMIT(5) SCRATCH; FB/350</td><td>R</td><td class="mono">SORT (COMBTRAN STEP05R)</td><td><code>COMBTRAN.jcl:23-24</code>; base <code>DEFGDGB.jcl:24-28</code>. Written by <code>TRANBKP</code> <code>STEP05R</code> (<code>app/jcl/TRANBKP.jcl:23-33</code>), which is outside this folder (Q-04).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.COMBINED(+1)</td><td>GDG LIMIT(5) SCRATCH; DCB from SORTIN</td><td>W then R</td><td class="mono">SORT (SORTOUT), IDCAMS (DD TRANSACT)</td><td><code>COMBTRAN.jcl:33-37,43-44</code>; base <code>DEFGDGB.jcl:54-58</code>.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS</td><td>KSDS KEYS(16 0) RECORDSIZE(350 350)</td><td>W (REPRO load)</td><td class="mono">IDCAMS (COMBTRAN STEP10 DD TRANVSAM)</td><td>Card transaction master. <code>COMBTRAN.jcl:45-48</code>; cluster defined in <code>TRANBKP.jcl:54-67</code>. CICS file <code>TRANSACT</code> (<code>CARDDEMO.CSD:76-77</code>). <code>REPRO</code> has no <code>REPLACE</code>, so existing keys cause duplicate-record errors (Q-05).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS</td><td>KSDS</td><td>None (closed and reopened only)</td><td class="mono">CLOSEFIL / OPENFIL</td><td>Colleague sign-on file. Closed and reopened by CEMT (<code>CLOSEFIL.jcl:30</code>, <code>OPENFIL.jcl:30</code>; <code>CARDDEMO.CSD:88-89</code>) although no job in this chain accesses it; sign-on (<code>CC00</code>) is unavailable throughout the window (Q-12).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.LOADLIB</td><td>PDS load library</td><td>R</td><td class="mono">INTCALC, WAITSTEP STEPLIB</td><td><code>INTCALC.jcl:23-24</code>; <code>WAITSTEP.jcl:23</code>.</td></tr>
+</table>
+<h3>4.3 Shared utilities &amp; copybooks</h3>
+<table>
+  <tr><th>Asset</th><th>Kind</th><th>Role</th></tr>
+  <tr><td class="mono">CVTRA01Y</td><td>Copybook</td><td><code>TRAN-CAT-BAL-RECORD</code> (RECLN 50): <code>TCATBALF</code> layout, key acct/type/cat, <code>TRAN-CAT-BAL PIC S9(09)V99</code> (<code>app/cpy/CVTRA01Y.cpy:4-10</code>; copied at <code>CBACT04C.cbl:97</code>).</td></tr>
+  <tr><td class="mono">CVACT01Y</td><td>Copybook</td><td><code>ACCOUNT-RECORD</code> (RECLN 300): card account master including <code>ACCT-CURR-BAL</code>, <code>ACCT-CREDIT-LIMIT</code>, <code>ACCT-CURR-CYC-CREDIT/DEBIT</code> and <code>ACCT-GROUP-ID</code> (<code>app/cpy/CVACT01Y.cpy:4-17</code>; <code>CBACT04C.cbl:112</code>).</td></tr>
+  <tr><td class="mono">CVACT03Y</td><td>Copybook</td><td><code>CARD-XREF-RECORD</code> (RECLN 50): card PAN &rarr; customer &rarr; card account (<code>app/cpy/CVACT03Y.cpy:4-8</code>; <code>CBACT04C.cbl:102</code>).</td></tr>
+  <tr><td class="mono">CVTRA02Y</td><td>Copybook</td><td><code>DIS-GROUP-RECORD</code> (RECLN 50): interest-rate group key + <code>DIS-INT-RATE PIC S9(04)V99</code> (<code>app/cpy/CVTRA02Y.cpy:4-10</code>; <code>CBACT04C.cbl:107</code>).</td></tr>
+  <tr><td class="mono">CVTRA05Y</td><td>Copybook</td><td><code>TRAN-RECORD</code> (RECLN 350): interest transaction written to <code>SYSTRAN</code> and loaded into <code>TRANSACT</code> (<code>app/cpy/CVTRA05Y.cpy:4-18</code>; <code>CBACT04C.cbl:117</code>).</td></tr>
+  <tr><td class="mono">CEE3ABD</td><td>LE callable service</td><td>Issues user abend code 999 with <code>TIMING</code> 0 (<code>CBACT04C.cbl:628-632</code>).</td></tr>
+  <tr><td class="mono">COBSWAIT / MVSWAIT / ASMWAIT</td><td>COBOL program / Assembler subroutine / macro</td><td>Timed wait; reads 8-byte centiseconds from <code>SYSIN</code> into <code>MVSWAIT-TIME PIC 9(8) COMP</code> and invokes <code>STIMER WAIT,BINTVL=</code> (<code>app/cbl/COBSWAIT.cbl:30-38</code>; <code>app/asm/MVSWAIT.asm:17-27</code>; <code>app/maclib/ASMWAIT.mac:19</code>).</td></tr>
+  <tr><td class="mono">SDSF</td><td>System utility</td><td>Submits MVS <code>/F CICSAWSA</code> modify commands carrying CEMT file close/open requests (<code>CLOSEFIL.jcl:22-30</code>, <code>OPENFIL.jcl:22-30</code>).</td></tr>
+  <tr><td class="mono">DFSORT (PGM=SORT), IDCAMS</td><td>System utilities</td><td>Character-collating sort on <code>TRAN-ID,1,16,CH</code> and <code>REPRO</code> load into <code>TRANSACT</code> KSDS (<code>COMBTRAN.jcl:22-30,41-48</code>).</td></tr>
+  <tr><td class="mono">DEFGDGB</td><td>One-off setup JCL</td><td>Defines the <code>TRANSACT.BKUP</code>, <code>SYSTRAN</code> and <code>TRANSACT.COMBINED</code> GDG bases with <code>LIMIT(5) SCRATCH</code> (<code>app/jcl/DEFGDGB.jcl:24-58</code>).</td></tr>
+</table>
+<h3>4.4 Other applications &amp; external events</h3>
+<table>
+  <tr><th>Dependency</th><th>Direction</th><th>Mechanism</th><th>Notes</th></tr>
+  <tr><td>CICS region <code>CICSAWSA</code> (online CardDemo, CSD group <code>CARDDEMO</code>)</td><td>Both</td><td>MVS modify + CEMT via SDSF</td><td>Five files are closed for the duration of the chain (<code>CLOSEFIL.jcl:26-30</code>; <code>app/csd/CARDDEMO.CSD:1,37,63,76,88</code>). WPB colleagues cannot sign on or view/update card accounts or transactions until <code>OPENFIL</code> completes.</td></tr>
+  <tr><td><code>TRANBKP</code> (Control-M <code>DAILY-TransactionBackup</code>; README and script order)</td><td>Upstream</td><td>GDG <code>TRANSACT.BKUP(0)</code></td><td><code>COMBTRAN</code> merges the latest backup generation. <code>TRANBKP</code> also deletes the master and its AIX and redefines an empty KSDS (<code>TRANBKP.jcl:37-67</code>). No Control-M condition links <code>DAILY-TransactionBackup</code> (<code>CardDemo.controlm:3</code>) to this folder (Q-04, Q-07).</td></tr>
+  <tr><td><code>POSTTRAN</code> (<code>CBTRN02C</code>) / <code>TCATBALF</code> load</td><td>Upstream</td><td>VSAM <code>TCATBALF</code>, <code>ACCTDATA</code></td><td><code>INTCALC</code> prices whatever category balances stand in <code>TCATBALF</code>. No scheduler condition confirms daily posting is complete for the cycle (Q-07). Note also the daily-chain discrepancy: CA-7 SCHID=030 is <code>CLOSEFIL &rarr; CBPAUP0J &rarr; POSTTRAN &rarr; WAITSTEP &rarr; OPENFIL</code>, whereas Control-M <code>DAILY-TransactionBackup</code> is <code>CLOSEFIL &rarr; TRANBKP &rarr; WAITSTEP &rarr; OPENFIL</code>.</td></tr>
+  <tr><td><code>DISCGRP</code> reference data (Control-M <code>WEEKLY-DisclosureGroupsRefresh</code>)</td><td>Upstream</td><td>VSAM <code>DISCGRP</code></td><td>Interest-rate groups and the <code>DEFAULT</code> rows must be loaded before <code>INTCALC</code> runs (FR-06/07). No condition links the weekly folder to this monthly folder.</td></tr>
+  <tr><td><code>CREASTMT</code> (monthly statements) / <code>TRANREPT</code> / online <code>CT00</code>&ndash;<code>CT02</code></td><td>Downstream</td><td><code>TRANSACT</code> KSDS</td><td>Read the posted interest transactions after <code>COMBTRAN</code> (<code>app/jcl/CREASTMT.JCL:45</code>). <code>OPENFIL</code> posts no <code>OUTCOND</code> for them (<code>CardDemo.controlm:87-91</code>), so statement ordering is not enforced (Q-07).</td></tr>
+  <tr><td>HSBC UK general ledger &amp; regulatory reporting feeds (assumed)</td><td>Downstream</td><td>Not in source</td><td>CardDemo has no general-ledger interface. Interest income and receivable movements must reach Cards Finance &amp; Regulatory Reporting by another mechanism (Q-10).</td></tr>
+</table>
+
+<h2 id="requirements">5. Functional requirements</h2>
+<table>
+  <colgroup><col style="width:7%"><col style="width:40%"><col style="width:18%"><col style="width:35%"></colgroup>
+  <tr><th>ID</th><th>Requirement</th><th>Source</th><th>Acceptance criteria</th></tr>
+  <tr><td class="id">FR-01</td><td>Before any batch update, the five CICS files <code>TRANSACT</code>, <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code> and <code>USRSEC</code> are closed in region <code>CICSAWSA</code>, and reopened after the chain. <code>INTCALC</code> is released only after <code>CLOSEFIL</code> ends OK, and <code>OPENFIL</code> only after <code>WAITSTEP</code>.</td><td class="mono">app/jcl/CLOSEFIL.jcl:26-30; app/jcl/OPENFIL.jcl:26-30; app/scheduler/CardDemo.controlm:66,70,88</td><td>While <code>INTCALC</code> and <code>COMBTRAN</code> run, no online transaction can update those files. In the target, equivalent concurrency control is provided or file quiescing is documented as retired. After completion all five files are open and enabled.</td></tr>
+  <tr><td class="id">FR-02</td><td><code>INTCALC</code> is a single step, <code>STEP15</code>, running <code>CBACT04C</code> with a 10-character run-date <code>PARM</code> (<code>'2022071800'</code> in JCL). The program does not parse or validate the <code>PARM</code> as a calendar date; it uses it solely as the prefix of generated transaction ids.</td><td class="mono">app/jcl/INTCALC.jcl:22; app/cbl/CBACT04C.cbl:176-178,476-480</td><td>With <code>PARM='2022071800'</code>, generated transaction ids are <code>2022071800000001</code>, <code>2022071800000002</code>, and so on. The target rejects any <code>run.date</code> parameter that is not exactly 10 characters.</td></tr>
+  <tr><td class="id">FR-03</td><td>File open modes: <code>TCATBALF</code>, <code>XREFFILE</code> and <code>DISCGRP</code> are opened <code>INPUT</code>; <code>ACCTFILE</code> is opened <code>I-O</code>; <code>TRANSACT</code> (<code>SYSTRAN</code>) is opened <code>OUTPUT</code>. Any file status other than <code>00</code> abends before any record is processed.</td><td class="mono">CBACT04C.cbl:236,254,272,291,309; 0000-TCATBALF-OPEN &hellip; 0400-TRANFILE-OPEN</td><td>If an input dataset is missing or still held by CICS, the job abends <code>U0999</code> after logging the corresponding <code>ERROR OPENING &hellip;</code> message. No card account is updated and no <code>SYSTRAN</code> generation is catalogued.</td></tr>
+  <tr><td class="id">FR-04</td><td>Category balances are read sequentially in <code>TCATBALF</code> KSDS key order (account id, transaction type code, transaction category code). Status <code>10</code> ends the read loop normally; any status other than <code>00</code> or <code>10</code> abends.</td><td class="mono">CBACT04C.cbl:28-32,61-67,325-348</td><td>Given balances for accounts <code>00000000011</code> and <code>00000000010</code>, account 10's interest transactions are written first. An I/O error logs <code>ERROR READING TRANSACTION CATEGORY FILE</code> and abends <code>U0999</code>.</td></tr>
+  <tr><td class="id">FR-05</td><td>On an account-id break, the card account record (by <code>ACCT-ID</code>) and the card cross-reference record (by alternate key <code>FD-XREF-ACCT-ID</code>) are read once and reused for every category balance of that account; <code>WS-TOTAL-INT</code> is reset to zero.</td><td class="mono">CBACT04C.cbl:194-206,372-376,393-398</td><td>An account with three balance categories triggers exactly one <code>ACCTFILE</code> read and one <code>XREFFILE</code> read; all three interest transactions carry the same <code>TRAN-CARD-NUM</code>.</td></tr>
+  <tr><td class="id">FR-06</td><td>The interest rate for each balance category is retrieved from <code>DISCGRP</code> using key (<code>ACCT-GROUP-ID</code>, <code>TRANCAT-TYPE-CD</code>, <code>TRANCAT-CD</code>).</td><td class="mono">CBACT04C.cbl:210-213,415-420; app/cpy/CVTRA02Y.cpy:5-8</td><td>When a disclosure-group row exists for the account's group id, type <code>01</code> and category <code>0001</code>, that rate is applied rather than the <code>DEFAULT</code> rate.</td></tr>
+  <tr><td class="id">FR-07</td><td>If the group-specific <code>DISCGRP</code> lookup returns status <code>23</code>, the program logs <code>DISCLOSURE GROUP RECORD MISSING</code> and <code>TRY WITH DEFAULT GROUP CODE</code>, then retries once with group id <code>DEFAULT</code> and the same type and category. If the <code>DEFAULT</code> row is also missing, it logs <code>ERROR READING DEFAULT DISCLOSURE GROUP</code> and abends.</td><td class="mono">CBACT04C.cbl:416-439,443-460</td><td>Deleting a group-specific row causes the run to apply the <code>DEFAULT</code> rate for that type/category. Deleting both causes the job to abend at that balance.</td></tr>
+  <tr><td class="id">FR-08</td><td>A resolved interest rate of zero skips interest calculation, writes no transaction and leaves the account total unchanged. No fees are calculated because <code>1400-COMPUTE-FEES</code> is an empty stub (<code>* To be implemented</code>).</td><td class="mono">CBACT04C.cbl:214-217,518-520</td><td>A category balance with rate <code>0.00</code> produces no <code>SYSTRAN</code> record. The migrated job emits zero fee transactions.</td></tr>
+  <tr><td class="id">FR-09</td><td>Monthly interest per category = <code>TRAN-CAT-BAL &times; DIS-INT-RATE &divide; 1200</code>, stored in <code>WS-MONTHLY-INT PIC S9(09)V99</code> without <code>ROUNDED</code> (truncated towards zero to two decimal places). A non-zero rate on a zero balance writes a <code>0.00</code> transaction; a negative (credit) balance produces a negative interest transaction.</td><td class="mono">CBACT04C.cbl:168,214,462-468</td><td>Balance <code>1000.00</code> at rate <code>18.50</code> produces <code>15.41</code> (not <code>15.42</code>); <code>-1000.00</code> at <code>18.50</code> produces <code>-15.41</code>; <code>0.00</code> at <code>18.50</code> writes one <code>0.00</code> transaction.</td></tr>
+  <tr><td class="id">FR-10</td><td>The card account's total monthly interest is the sum of its already-truncated per-category interest amounts.</td><td class="mono">CBACT04C.cbl:467</td><td>Three categories each computing <code>0.333&hellip;</code> write three <code>0.33</code> transactions and increase <code>ACCT-CURR-BAL</code> by <code>0.99</code>, not <code>1.00</code>.</td></tr>
+  <tr><td class="id">FR-11</td><td>Each computed interest amount produces one <code>CVTRA05Y</code> transaction: <code>TRAN-ID</code> = 10-character <code>PARM</code> + 6-digit run-wide sequence (starting at <code>000001</code>); <code>TRAN-TYPE-CD</code> = <code>'01'</code>; <code>TRAN-CAT-CD</code> = literal <code>'05'</code> moved to <code>PIC 9(04)</code> (stored as <code>0005</code>); <code>TRAN-SOURCE</code> = <code>System</code>; <code>TRAN-DESC</code> = <code>Int. for a/c </code> + 11-digit <code>ACCT-ID</code>; <code>TRAN-AMT</code> = truncated interest; <code>TRAN-MERCHANT-ID</code> = <code>0</code>; merchant name, city and zip = spaces; <code>TRAN-CARD-NUM</code> = <code>XREF-CARD-NUM</code>.</td><td class="mono">CBACT04C.cbl:173,473-495; app/cpy/CVTRA05Y.cpy:5-15</td><td>The second generated transaction of the run, regardless of account, has id <code>&lt;PARM&gt;000002</code>. A record for account <code>00000000010</code> has <code>TRAN-DESC</code> starting <code>Int. for a/c 00000000010</code> and category <code>0005</code>.</td></tr>
+  <tr><td class="id">FR-12</td><td><code>TRAN-ORIG-TS</code> and <code>TRAN-PROC-TS</code> are both populated with the same current clock timestamp in 26-character DB2 format <code>YYYY-MM-DD-HH.MM.SS.hh0000</code>.</td><td class="mono">CBACT04C.cbl:496-498,613-626</td><td>Generated records match <code>^\d{4}-\d{2}-\d{2}-\d{2}\.\d{2}\.\d{2}\.\d{2}0000$</code> and satisfy <code>TRAN-ORIG-TS = TRAN-PROC-TS</code>.</td></tr>
+  <tr><td class="id">FR-13</td><td>Interest transactions are written sequentially to <code>INTCALC</code>'s <code>TRANSACT</code> DD, allocating a new <code>SYSTRAN(+1)</code> GDG generation of fixed 350-byte records in generation order. <code>INTCALC</code> never writes to the <code>TRANSACT</code> VSAM master. Any write status other than <code>00</code> abends.</td><td class="mono">app/jcl/INTCALC.jcl:37-41; CBACT04C.cbl:53-56,500-514</td><td>After <code>INTCALC</code> completes, the <code>TRANSACT</code> master record count is unchanged and <code>SYSTRAN(+1)</code> holds exactly one 350-byte record per priced balance category.</td></tr>
+  <tr><td class="id">FR-14</td><td>When the account id changes (after the first account), the <em>previous</em> account record is rewritten: <code>ACCT-CURR-BAL</code> += <code>WS-TOTAL-INT</code>, <code>ACCT-CURR-CYC-CREDIT</code> = <code>0</code> and <code>ACCT-CURR-CYC-DEBIT</code> = <code>0</code>. Any rewrite status other than <code>00</code> logs <code>ERROR RE-WRITING ACCOUNT FILE</code> and abends.</td><td class="mono">CBACT04C.cbl:194-199,350-369</td><td>An account with balance <code>500.00</code>, cycle credit <code>120.00</code>, cycle debit <code>80.00</code> and total interest <code>7.70</code> reads back as <code>507.70 / 0.00 / 0.00</code> once the next account is encountered.</td></tr>
+  <tr><td class="id">FR-15</td><td><strong>Preserved legacy defect:</strong> the final account in <code>TCATBALF</code> key order is never updated, even though its interest transactions are written to <code>SYSTRAN</code>. The <code>ELSE PERFORM 1050-UPDATE-ACCOUNT</code> branch at <code>:219-221</code> is unreachable because <code>PERFORM UNTIL END-OF-FILE = 'Y'</code> evaluates before each iteration, so the outer <code>IF END-OF-FILE = 'N'</code> is always true when entered. In addition, no marker records that a balance was billed, so a rerun double-charges.</td><td class="mono">CBACT04C.cbl:188-191,219-222</td><td>With two accounts in <code>TCATBALF</code>, only the first has its balance and cycle totals updated; the second has <code>SYSTRAN</code> transactions but an unchanged <code>ACCTDATA</code> row. Target parity test: <code>InterestCalculatorTest.lastAccountOfTheRunIsNeverUpdated</code>. Remediation before live HSBC UK cut-over is tracked in Q-06.</td></tr>
+  <tr><td class="id">FR-16</td><td>A missing <code>ACCTDATA</code> or <code>CARDXREF</code> record for a <code>TCATBALF</code> balance logs <code>ACCOUNT NOT FOUND: </code> + id followed by <code>ERROR READING ACCOUNT FILE</code> or <code>ERROR READING XREF FILE</code> and abends. There is no reject file and no skip logic.</td><td class="mono">CBACT04C.cbl:372-391,393-413</td><td>An orphan <code>TCATBALF</code> row stops the run. In legacy VSAM, earlier accounts already rewritten remain updated because there is no backout.</td></tr>
+  <tr><td class="id">FR-17</td><td><code>COMBTRAN STEP05R</code> sorts <code>TRANSACT.BKUP(0)</code> followed by <code>SYSTRAN(0)</code> ascending on the 16-byte character field at position 1 (<code>TRAN-ID</code>) into a new <code>TRANSACT.COMBINED(+1)</code> generation inheriting <code>SORTIN</code>'s DCB. Duplicates are retained (no <code>SUM FIELDS</code>).</td><td class="mono">app/jcl/COMBTRAN.jcl:22-37</td><td>Output record count equals <code>BKUP(0)</code> count plus <code>SYSTRAN(0)</code> count, ordered ascending by 16-byte <code>TRAN-ID</code>, LRECL 350.</td></tr>
+  <tr><td class="id">FR-18</td><td><code>COMBTRAN STEP10</code> loads every record of <code>TRANSACT.COMBINED(+1)</code> into the <code>TRANSACT</code> KSDS via <code>REPRO INFILE(TRANSACT) OUTFILE(TRANVSAM)</code>. There is no <code>REPLACE</code> option and no <code>COND=</code> on <code>STEP10</code>, so the load runs even if <code>SORT</code> returned non-zero.</td><td class="mono">app/jcl/COMBTRAN.jcl:41-48</td><td>Starting from an empty <code>TRANSACT</code> KSDS, after <code>STEP10</code> the master holds exactly the combined records keyed by <code>TRAN-ID</code>. Loading an existing key raises a legacy duplicate-record error; the target upserts via JPA merge (&sect;10, Q-05).</td></tr>
+  <tr><td class="id">FR-19</td><td>GDG lifecycle: <code>INTCALC</code> allocates <code>SYSTRAN(+1)</code> with <code>DISP=(NEW,CATLG,DELETE)</code>; <code>COMBTRAN</code> reads it as <code>(0)</code> and allocates <code>TRANSACT.COMBINED(+1)</code>. All three GDG bases are <code>LIMIT(5) SCRATCH</code>, rolling off the oldest generation on the sixth run.</td><td class="mono">app/jcl/INTCALC.jcl:37-41; app/jcl/COMBTRAN.jcl:25-26,33-37; app/jcl/DEFGDGB.jcl:24-28,48-58</td><td>An abended <code>INTCALC</code> leaves no new <code>SYSTRAN</code> generation. Rerunning <code>COMBTRAN</code> after a successful <code>INTCALC</code> reads the same <code>SYSTRAN(0)</code>. At most five generations of each GDG are retained.</td></tr>
+  <tr><td class="id">FR-20</td><td>Every error detected by <code>CBACT04C</code> branches to <code>9999-ABEND-PROGRAM</code>, logging <code>ABENDING PROGRAM</code> and <code>FILE STATUS IS: NNNN</code> + status, then calling <code>CEE3ABD</code> with code <code>999</code> and <code>TIMING</code> <code>0</code> (<code>U0999</code>). Normal completion logs <code>END OF EXECUTION OF PROGRAM CBACT04C</code> and returns RC 0. No RC 4 or RC 8 path exists.</td><td class="mono">CBACT04C.cbl:181,230-232,628-648</td><td>The migrated job exits <code>0</code> on success and <code>12</code> (<code>BatchJobLauncher.EXIT_CODE_FAILED</code>) on any error path, emitting the start and end banners to the log.</td></tr>
+  <tr><td class="id">FR-21</td><td><code>WAITSTEP</code> pauses for the <code>SYSIN</code> duration in centiseconds (<code>00003600</code> = 36 s) between <code>COMBTRAN</code> and <code>OPENFIL</code>, with no other side effect.</td><td class="mono">app/jcl/WAITSTEP.jcl:20-26; app/cbl/COBSWAIT.cbl:36-38</td><td>At least 36 seconds elapse between <code>COMBTRAN</code> completion and <code>OPENFIL</code> start. A non-numeric control card fails the step in the target.</td></tr>
+  <tr><td class="id">FR-22</td><td>For a given order date (<code>ODATE</code>), Control-M enforces the strict sequence <code>CLOSEFIL &rarr; INTCALC &rarr; COMBTRAN &rarr; WAITSTEP &rarr; OPENFIL</code>, each released only when its predecessor ends OK, with <code>MAXRERUN="5"</code> and <code>MAXWAIT="7"</code>.</td><td class="mono">app/scheduler/CardDemo.controlm:64-92</td><td>The target orchestration contract records all four edges with exact condition names; a failed predecessor never releases its successor.</td></tr>
+</table>
+
+<h2 id="restart">6. Restart, recovery &amp; error handling</h2>
+<h3>6.1 Return-code conventions</h3>
+<table>
+  <tr><th>RC</th><th>Meaning</th><th>Downstream effect</th></tr>
+  <tr><td class="mono">INTCALC STEP15 RC 0</td><td><code>CBACT04C</code> reached <code>GOBACK</code> with all five files closed at status <code>00</code> (<code>app/cbl/CBACT04C.cbl:224-232</code>).</td><td>Control-M posts <code>MONTHLY-InterestCalculation-INTCALC</code> and releases <code>COMBTRAN</code> (<code>CardDemo.controlm:72,76</code>).</td></tr>
+  <tr><td class="mono">INTCALC U0999</td><td>Any file open/read/write/rewrite/close error, missing account or card cross-reference, or missing <code>DEFAULT</code> disclosure group (<code>CBACT04C.cbl:628-632</code>). Internal <code>APPL-RESULT</code> values <code>0/8/12/16</code> (<code>:133-135</code>) are never returned as a step RC.</td><td>Job ends NOTOK and the chain holds with CICS files closed. <code>DISP=(NEW,CATLG,DELETE)</code> deletes <code>SYSTRAN(+1)</code> (<code>INTCALC.jcl:37</code>). Accounts rewritten prior to failure stay modified.</td></tr>
+  <tr><td class="mono">COMBTRAN STEP05R RC 0 / 16</td><td>DFSORT normal completion or failure. If <code>SYSTRAN(0)</code> or <code>TRANSACT.BKUP(0)</code> is absent, the job fails at JCL allocation before any step runs (<code>COMBTRAN.jcl:22-30</code>).</td><td><code>STEP10</code> has no <code>COND=</code> (<code>:41</code>), so IDCAMS still executes after a non-zero SORT RC. A JCL allocation error fails the whole job.</td></tr>
+  <tr><td class="mono">COMBTRAN STEP10 MAXCC 0 / 8 / 12</td><td>IDCAMS <code>REPRO</code>: <code>0</code> means all records loaded; non-zero indicates rejected records (such as duplicate keys) or halted load (<code>COMBTRAN.jcl:47-48</code>).</td><td>With no <code>ON/DO</code> override in Control-M XML, any non-zero completion is NOTOK and holds the chain (Q-05).</td></tr>
+  <tr><td class="mono">WAITSTEP RC 0</td><td>36-second timer elapsed cleanly (<code>WAITSTEP.jcl:22-26</code>).</td><td>Control-M releases <code>OPENFIL</code> (<code>CardDemo.controlm:84,88</code>).</td></tr>
+  <tr><td class="mono">CLOSEFIL / OPENFIL RC 0</td><td>SDSF accepted the five modify commands; actual CEMT status is logged only inside CICS (<code>CLOSEFIL.jcl:22-30</code>, <code>OPENFIL.jcl:22-30</code>).</td><td>RC 0 does not guarantee CICS closed or opened every file. If a file stays open, <code>INTCALC</code> fails on <code>OPEN I-O ACCOUNT-FILE</code> (FR-03); if <code>OPENFIL</code> fails silently, online servicing stays down until Cards Operations issues CEMT manually.</td></tr>
+  <tr><td class="mono">Target exit code 0 / 12</td><td>Migrated Spring Batch jobs exit <code>0</code> on <code>COMPLETED</code> and <code>12</code> (<code>BatchJobLauncher.EXIT_CODE_FAILED</code>) on any failure (<code>migration/carddemo/backend/src/main/java/com/carddemo/batch/BatchJobLauncher.java:46,80-84</code>).</td><td>Replaces <code>U0999</code> and non-zero utility return codes for external scheduler gating.</td></tr>
+</table>
+<h3>6.2 Abends</h3>
+<table>
+  <tr><th>Abend</th><th>Job / Program</th><th>Meaning</th><th>Recovery</th></tr>
+  <tr><td class="mono">U0999 after 'ERROR OPENING TRANSACTION CATEGORY BALANCE' / 'CROSS REF FILE' / 'DALY REJECTS FILE' (sic, DISCGRP) / 'ACCOUNT MASTER FILE' / 'TRANSACTION FILE'</td><td class="mono">INTCALC / CBACT04C</td><td>A dataset could not be opened &mdash; typically missing or still held by CICS because <code>CLOSEFIL</code> did not take effect (<code>app/cbl/CBACT04C.cbl:245,263,281,300,318</code>).</td><td>Verify dataset allocation and CICS file state, then rerun <code>INTCALC</code> from the top. No account has been altered yet.</td></tr>
+  <tr><td class="mono">U0999 after 'ACCOUNT NOT FOUND: ' + 'ERROR READING ACCOUNT FILE' / 'ERROR READING XREF FILE'</td><td class="mono">INTCALC / CBACT04C</td><td><code>TCATBALF</code> holds a category balance whose account is missing from <code>ACCTDATA</code> or <code>CARDXREF</code> (<code>CBACT04C.cbl:375,386,397,408</code>).</td><td>Correct the master data or remove the orphan balance. <strong>Do not cold-rerun:</strong> earlier accounts were already rewritten and would be double-charged (FR-15). Restore <code>ACCTDATA</code> from a pre-run backup first (not taken by this folder, Q-06).</td></tr>
+  <tr><td class="mono">U0999 after 'DISCLOSURE GROUP RECORD MISSING' + 'ERROR READING DEFAULT DISCLOSURE GROUP'</td><td class="mono">INTCALC / CBACT04C</td><td>No rate row exists for the account's disclosure group or for <code>DEFAULT</code> at that type/category (<code>CBACT04C.cbl:418-419,455</code>).</td><td>Load the missing <code>DEFAULT</code> rate via <code>DISCGRP</code>, restore <code>ACCTDATA</code> to pre-run state, and rerun.</td></tr>
+  <tr><td class="mono">U0999 after 'ERROR RE-WRITING ACCOUNT FILE' / 'ERROR WRITING TRANSACTION RECORD'</td><td class="mono">INTCALC / CBACT04C</td><td>VSAM rewrite error on <code>ACCTDATA</code> or sequential write error on <code>SYSTRAN(+1)</code>, e.g. space exhausted on <code>SPACE=(CYL,(1,1),RLSE)</code> (<code>CBACT04C.cbl:365,510</code>; <code>INTCALC.jcl:40</code>).</td><td>Resolve the storage/I/O fault, restore <code>ACCTDATA</code> to pre-run state, and rerun from <code>INTCALC</code>.</td></tr>
+  <tr><td class="mono">JCL error / SORT RC 16 / IDCAMS MAXCC 12</td><td class="mono">COMBTRAN</td><td>Missing <code>SYSTRAN(0)</code> or <code>TRANSACT.BKUP(0)</code>, or <code>REPRO</code> stopped on duplicate keys (<code>COMBTRAN.jcl:23-26,48</code>).</td><td>Confirm <code>SYSTRAN(0)</code> exists and <code>TRANSACT</code> KSDS is empty (as left by <code>TRANBKP</code>, <code>TRANBKP.jcl:37-67</code>), then rerun <code>COMBTRAN</code>.</td></tr>
+  <tr><td class="mono">Non-numeric SYSIN</td><td class="mono">WAITSTEP / COBSWAIT</td><td>Non-numeric text moved to <code>MVSWAIT-TIME PIC 9(8) COMP</code> (<code>app/cbl/COBSWAIT.cbl:30,36-37</code>).</td><td>Fix the <code>SYSIN</code> card and rerun.</td></tr>
+</table>
+<h3>6.3 Restart / checkpoint semantics</h3>
+<p>The legacy chain has <strong>no checkpoint and no commit interval</strong>. <code>CBACT04C</code> rewrites each card account as soon as the next account begins (<code>app/cbl/CBACT04C.cbl:194-199,350-356</code>), so VSAM updates are immediately permanent. Only <code>SYSTRAN(+1)</code> is cleaned up on abend (<code>DISP=(NEW,CATLG,DELETE)</code>, <code>app/jcl/INTCALC.jcl:37</code>). Because there is no restart key, no already-billed flag and no backout job, the chain is <strong>not idempotent</strong>: a cold rerun of <code>INTCALC</code> charges interest a second time on every account already updated, and restarts <code>WS-TRANID-SUFFIX</code> at <code>000001</code> (<code>CBACT04C.cbl:173</code>), generating duplicate transaction ids if the same <code>PARM</code> is reused.</p>
+<p>Safe legacy recovery requires Cards Operations to restore <code>ACCTDATA</code> (and <code>TRANSACT</code> if <code>COMBTRAN</code> ran) from a pre-run backup (which this folder does not create, Q-06), delete any partial <code>SYSTRAN</code> generation if catalogued, and rerun from <code>CLOSEFIL</code>. <code>COMBTRAN</code> can only be rerun against an empty <code>TRANSACT</code> KSDS because <code>REPRO</code> lacks <code>REPLACE</code> (Q-05). <code>CLOSEFIL</code>, <code>WAITSTEP</code> and <code>OPENFIL</code> are stateless. In the migrated target, <code>INTCALC</code> commits 50 accounts per chunk (<code>InterestCalculationJobConfiguration.java:59,125</code>) and persists <code>TranIdSequence</code> in the Spring Batch step execution context (<code>TranIdSequenceTest.resumesFromTheExecutionContextOnRestart</code>), so a failed chunk commits no partial account update and a Spring Batch restart resumes cleanly after the last committed chunk.</p>
+
+<h2 id="nfr">7. Non-functional requirements</h2>
+<table>
+  <colgroup><col style="width:9%"><col style="width:19%"><col style="width:72%"></colgroup>
+  <tr><th>ID</th><th>Category</th><th>Requirement</th></tr>
+  <tr><td class="id">NFR-01</td><td>Batch window &amp; calendar</td><td>Every job carries latest submission time <code>TIMETO="23:00"</code> (<code>app/scheduler/CardDemo.controlm:65,69,75,81,87</code>). No earliest start time, elapsed-time budget or month-end day rule is defined in source (<code>RULE_BASED_CALENDARS NAME="*"</code>); HSBC UK must align this to the WPB credit card billing-cycle calendar (Q-01, Q-02).</td></tr>
+  <tr><td class="id">NFR-02</td><td>Operational resilience (PRA SS1/21, FCA PS21/3)</td><td>Online card servicing (<code>TRANSACT</code>, <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code>, <code>USRSEC</code>) is unavailable from <code>CLOSEFIL</code> through the 36-second <code>WAITSTEP</code> to <code>OPENFIL</code> (<code>CLOSEFIL.jcl:26-30</code>, <code>WAITSTEP.jcl:26</code>). A failed-and-held chain extends that outage and risks breaching the impact tolerance for UK credit card servicing (Important Business Service, assumption A-05). Target retirement of file quiescing eliminates this planned outage.</td></tr>
+  <tr><td class="id">NFR-03</td><td>Interest accuracy &amp; fair value (FCA CONC, Consumer Duty PRIN 2A)</td><td>Legacy parity requires truncation towards zero to two decimal places (<code>S9(09)V99</code> without <code>ROUNDED</code>, <code>CBACT04C.cbl:168,464-465</code>). Under FCA Consumer Duty (PRIN 2A) and CONC, Card Account Servicing must review and sign off whether truncation, the last-account defect (FR-15), negative interest on credit balances (FR-09) and the simple <code>rate &divide; 1200</code> formula (which does <em>not</em> compute or validate a UK statutory APR) deliver fair value and accurate customer outcomes before cut-over (Q-06, Q-09).</td></tr>
+  <tr><td class="id">NFR-04</td><td>Idempotency &amp; no double charging</td><td>A rerun must never double-charge UK cardholders (&sect;6.3). Target operations must enforce restore-and-rerun or a billing-cycle idempotency control with run-level reconciliation totals signed off by Cards Finance &amp; Regulatory Reporting (Q-06, Q-10).</td></tr>
+  <tr><td class="id">NFR-05</td><td>Volume &amp; sequence ceiling</td><td>One <code>SYSTRAN</code> record is written per category balance with a non-zero rate. The repository contains only sample data, so production WPB card volumes are not defined (Q-02). Legacy <code>WS-TRANID-SUFFIX</code> is <code>PIC 9(06)</code> with no <code>ON SIZE ERROR</code> (<code>CBACT04C.cbl:173,474</code>), capping a single run at 999,999 priced category balances before wrapping to duplicate ids (Q-08).</td></tr>
+  <tr><td class="id">NFR-06</td><td>Record-keeping &amp; retention (FCA SYSC, CCA 1974)</td><td><code>SYSTRAN</code>, <code>TRANSACT.BKUP</code> and <code>TRANSACT.COMBINED</code> retain only five generations (<code>LIMIT(5) SCRATCH</code>, <code>app/jcl/DEFGDGB.jcl:24-58</code>). Posted interest transactions in <code>TRANSACT</code> feed Consumer Credit Act 1974 s.78 statements and must be retained in line with HSBC UK policy and FCA SYSC record-keeping rules (assumption A-06, Q-08).</td></tr>
+  <tr><td class="id">NFR-07</td><td>Rerun &amp; wait limits</td><td>Control-M allows up to five reruns (<code>MAXRERUN="5"</code>) and holds an unrun order for seven days (<code>MAXWAIT="7"</code>) (<code>CardDemo.controlm:65-87</code>).</td></tr>
+  <tr><td class="id">NFR-08</td><td>Auditability &amp; observability</td><td><code>CBACT04C</code> logs start/end banners (<code>CBACT04C.cbl:181,230</code>) and writes every <code>TCATBALF</code> record to <code>SYSOUT</code> (<code>:193</code>), but never prints <code>WS-RECORD-COUNT</code> (<code>:172,192</code>) or interest control totals. Each transaction links to its run via the <code>PARM</code> prefix of <code>TRAN-ID</code> and to its account via <code>TRAN-DESC</code> (FR-11).</td></tr>
+</table>
+
+<h2 id="interfaces">8. Interfaces &amp; data layouts</h2>
+<table>
+  <tr><th>Interface</th><th>Layout (copybook)</th><th>Producer</th><th>Consumer</th></tr>
+  <tr><td class="mono">TCATBALF (AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS), RECLN 50</td><td class="mono">CVTRA01Y TRAN-CAT-BAL-RECORD (app/cpy/CVTRA01Y.cpy:4-10)</td><td><code>POSTTRAN</code> (<code>CBTRN02C</code>) / <code>TCATBALF</code> load job</td><td><code>INTCALC</code> <code>CBACT04C</code> (<code>app/cbl/CBACT04C.cbl:28-32,326</code>)</td></tr>
+  <tr><td class="mono">ACCTDATA (AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS), RECLN 300</td><td class="mono">CVACT01Y ACCOUNT-RECORD (app/cpy/CVACT01Y.cpy:4-17)</td><td><code>ACCTFILE</code> load / online account screens / <code>POSTTRAN</code>; <code>INTCALC</code> (REWRITE)</td><td><code>INTCALC</code> <code>CBACT04C</code> (<code>CBACT04C.cbl:373,356</code>); online screens; <code>CREASTMT</code></td></tr>
+  <tr><td class="mono">CARDXREF + AIX PATH (AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS / .AIX.PATH), RECLN 50</td><td class="mono">CVACT03Y CARD-XREF-RECORD (app/cpy/CVACT03Y.cpy:4-8)</td><td><code>XREFFILE</code> load job</td><td><code>INTCALC</code> <code>CBACT04C</code>, by account id (<code>CBACT04C.cbl:394-395</code>)</td></tr>
+  <tr><td class="mono">DISCGRP (AWS.M2.CARDDEMO.DISCGRP.VSAM.KSDS), RECLN 50</td><td class="mono">CVTRA02Y DIS-GROUP-RECORD (app/cpy/CVTRA02Y.cpy:4-10)</td><td><code>DISCGRP</code> load job (Control-M <code>WEEKLY-DisclosureGroupsRefresh</code>)</td><td><code>INTCALC</code> <code>CBACT04C</code> (<code>CBACT04C.cbl:416,444</code>)</td></tr>
+  <tr><td class="mono">SYSTRAN(+1) (AWS.M2.CARDDEMO.SYSTRAN), PS RECFM=F LRECL=350</td><td class="mono">CVTRA05Y TRAN-RECORD (app/cpy/CVTRA05Y.cpy:4-18)</td><td><code>INTCALC</code> <code>CBACT04C</code> (<code>app/jcl/INTCALC.jcl:37-41</code>; <code>CBACT04C.cbl:500</code>)</td><td><code>COMBTRAN</code> <code>STEP05R</code> <code>SORTIN</code> (<code>app/jcl/COMBTRAN.jcl:25-26</code>)</td></tr>
+  <tr><td class="mono">TRANSACT.BKUP(0), FB/350</td><td class="mono">CVTRA05Y TRAN-RECORD</td><td><code>TRANBKP</code> <code>STEP05R</code> <code>REPRO</code> (<code>app/jcl/TRANBKP.jcl:23-33</code>)</td><td><code>COMBTRAN</code> <code>STEP05R</code> <code>SORTIN</code> (<code>COMBTRAN.jcl:23-24</code>)</td></tr>
+  <tr><td class="mono">TRANSACT.COMBINED(+1), DCB=(*.SORTIN)</td><td class="mono">CVTRA05Y TRAN-RECORD, sorted ascending on bytes 1&ndash;16</td><td><code>COMBTRAN</code> <code>STEP05R</code> <code>SORTOUT</code> (<code>COMBTRAN.jcl:33-37</code>)</td><td><code>COMBTRAN</code> <code>STEP10</code> <code>REPRO</code> <code>INFILE</code> (<code>COMBTRAN.jcl:43-44,48</code>)</td></tr>
+  <tr><td class="mono">TRANSACT (AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS), KEYS(16 0) RECORDSIZE(350 350)</td><td class="mono">CVTRA05Y TRAN-RECORD</td><td><code>COMBTRAN</code> <code>STEP10</code> <code>REPRO</code> <code>OUTFILE</code> (<code>COMBTRAN.jcl:45-48</code>)</td><td>CICS file <code>TRANSACT</code> (<code>app/csd/CARDDEMO.CSD:76-77</code>), <code>CREASTMT</code>, <code>TRANREPT</code>, <code>TRANBKP</code></td></tr>
+  <tr><td class="mono">INTCALC PARM</td><td class="mono">EXTERNAL-PARMS: PARM-LENGTH S9(04) COMP + PARM-DATE X(10) (CBACT04C.cbl:176-178)</td><td>JCL <code>PARM='2022071800'</code> (<code>app/jcl/INTCALC.jcl:22</code>)</td><td><code>CBACT04C</code> transaction-id prefix (<code>CBACT04C.cbl:476-480</code>)</td></tr>
+  <tr><td class="mono">COMBTRAN SORT SYSIN</td><td class="mono">SYMNAMES TRAN-ID,1,16,CH; SORT FIELDS=(TRAN-ID,A)</td><td>In-stream JCL (<code>COMBTRAN.jcl:27-30</code>)</td><td>DFSORT</td></tr>
+  <tr><td class="mono">WAITSTEP SYSIN</td><td class="mono">8-digit centiseconds card (app/jcl/WAITSTEP.jcl:26)</td><td>In-stream JCL</td><td><code>COBSWAIT</code> <code>ACCEPT PARM-VALUE FROM SYSIN</code> (<code>app/cbl/COBSWAIT.cbl:36</code>)</td></tr>
+  <tr><td class="mono">CLOSEFIL / OPENFIL ISFIN</td><td class="mono">SDSF modify cards: /F CICSAWSA,'CEMT SET FIL(name) CLO|OPE'</td><td>In-stream JCL (<code>app/jcl/CLOSEFIL.jcl:25-31</code>, <code>app/jcl/OPENFIL.jcl:25-31</code>)</td><td>CICS region <code>CICSAWSA</code></td></tr>
+</table>
+
+<h2 id="security">9. Security &amp; access</h2>
+<table>
+  <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Job owner / RACF identity</td><td>All five Control-M jobs specify personal identity <code>RUN_AS="xuemingh"</code>, <code>CREATED_BY="XUEMINGH"</code> and <code>CREATION_USER="emuser"</code> (<code>app/scheduler/CardDemo.controlm:65-87</code>). JCL JOB cards carry only <code>NOTIFY=&amp;SYSUID</code> with no <code>USER=</code> (<code>app/jcl/INTCALC.jcl:1-2</code>, <code>app/jcl/COMBTRAN.jcl:1-2</code>), and CA-7 lists <code>OWNER= *NONE*</code> for shared <code>CLOSEFIL</code> (<code>app/scheduler/CardDemo.ca7:35</code>). HSBC UK production must run under a non-personal functional batch ID and RACF profiles approved by Cybersecurity &ndash; Identity &amp; Access Management (RACF) (A-02, Q-03).</td></tr>
+  <tr><td>Sensitive data handled</td><td>Full 16-digit card PANs (<code>XREF-CARD-NUM</code> copied into <code>TRAN-CARD-NUM</code> on every interest transaction, <code>app/cbl/CBACT04C.cbl:495</code>), card account numbers, balances, credit limits and interest charges. Every <code>TCATBALF</code> record (account id, category and balance) is echoed in plaintext to <code>SYSOUT</code> (<code>CBACT04C.cbl:193</code>). <code>XREF-CUST-ID</code> is present in <code>CVACT03Y</code> but <code>CUSTDATA</code> name/address PII is not read.</td></tr>
+  <tr><td>Privileged operations</td><td><code>CLOSEFIL</code> and <code>OPENFIL</code> issue MVS modify commands to CICS region <code>CICSAWSA</code> via SDSF (<code>CLOSEFIL.jcl:22-30</code>); authority must be restricted to the batch functional ID. <code>INTCALC</code> holds write access to every UK credit card balance in <code>ACCTDATA</code>, and write access to <code>DISCGRP</code> controls customer interest rates.</td></tr>
+  <tr><td>Regulatory obligations</td><td><strong>FCA CONC (incl. CONC 6.7 persistent debt) &amp; Consumer Duty (PRIN 2A):</strong> interest charging must be transparent, accurate and deliver fair value; source code divides <code>DIS-INT-RATE</code> by 1200 with truncation and does <em>not</em> verify statutory UK APR or persistent-debt rules (Q-09). <strong>Consumer Credit Act 1974 (s.78):</strong> interest transactions merged into <code>TRANSACT</code> populate customers' periodic statements. <strong>PCI DSS v4.0:</strong> full 16-digit PANs in <code>CARDXREF</code>, <code>SYSTRAN</code>, <code>TRANSACT.COMBINED</code> and <code>TRANSACT</code> place all four datasets (and target flat files / <code>transactions</code> table) in cardholder data environment (CDE) scope; encryption at rest, masking and access logging are required. <strong>UK GDPR &amp; Data Protection Act 2018:</strong> card account ids, PANs and balances are personal data; plaintext <code>SYSOUT</code> logging of every <code>TCATBALF</code> record (<code>CBACT04C.cbl:193</code>) requires Data Privacy Office review (Q-13). <strong>PRA SS1/21 &amp; FCA PS21/3:</strong> operational resilience for Important Business Services (UK credit card servicing) and ring-fenced HSBC UK Bank plc estate; <strong>PRA SS2/21</strong> applies if batch scheduling or cloud hosting uses third-party providers. <strong>FCA SYSC:</strong> audit trail and record-keeping for billing runs. <strong>Payment Services Regulations 2017:</strong> accurate transaction history in <code>TRANSACT</code>. <strong>SM&amp;CR:</strong> accountable SMF oversight for billing accuracy and operational resilience (A-02).</td></tr>
+</table>
+<h3>9.1 Ownership and RACI (assumed HSBC UK teams, A-02)</h3>
+<table>
+  <tr><th>Activity</th><th>Responsible</th><th>Accountable</th><th>Consulted</th><th>Informed</th></tr>
+  <tr><td>Run, monitor and recover the monthly chain</td><td>Cards Operations</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Card Account Servicing</td><td>Operational Resilience</td></tr>
+  <tr><td>Application code (<code>CBACT04C</code>, target <code>INTCALC</code> / <code>COMBTRAN</code>)</td><td>WPB Cards Technology &ndash; Batch Services</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Cards Operations</td><td>Card Account Servicing</td></tr>
+  <tr><td>Interest-rate groups (<code>DISCGRP</code>) &amp; CONC / Consumer Duty sign-off</td><td>Card Account Servicing</td><td>Card Account Servicing</td><td>Cards Finance &amp; Regulatory Reporting</td><td>WPB Cards Technology &ndash; Batch Services</td></tr>
+  <tr><td>Interest income reconciliation &amp; regulatory reporting</td><td>Cards Finance &amp; Regulatory Reporting</td><td>Cards Finance &amp; Regulatory Reporting</td><td>Card Account Servicing</td><td>Operational Resilience</td></tr>
+  <tr><td>Double-charge or missed-interest incident remediation</td><td>Cards Operations</td><td>Card Account Servicing</td><td>Cards Finance &amp; Regulatory Reporting; WPB Cards Technology &ndash; Batch Services</td><td>Operational Resilience</td></tr>
+  <tr><td>Functional batch ID, RACF profiles &amp; PCI DSS v4.0 controls</td><td>Cybersecurity &ndash; Identity &amp; Access Management (RACF)</td><td>Cybersecurity &ndash; Identity &amp; Access Management (RACF)</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Cards Operations</td></tr>
+  <tr><td>UK GDPR / DPA 2018 data-minimisation &amp; <code>SYSOUT</code> review</td><td>Data Privacy Office</td><td>Data Privacy Office</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Card Account Servicing</td></tr>
+  <tr><td>Impact tolerance &amp; PRA SS1/21 / FCA PS21/3 resilience testing</td><td>Operational Resilience</td><td>Operational Resilience</td><td>Cards Operations; WPB Cards Technology &ndash; Batch Services</td><td>Card Account Servicing</td></tr>
+</table>
+
+<h2 id="target">10. Target-state mapping</h2>
+<p>The target is the Spring Boot / Spring Batch backend in <code>migration/carddemo/backend</code> (stream S-12 <code>InterestCalculation</code>, <code>docs/migration/CardDemo_inventory.md:139</code>; marked MIGRATED in <code>.migration/05_progress.md:43</code>; detailed requirements in <code>docs/migration/streams/InterestCalculation/InterestCalculation_functional_requirement.md</code> FR-I1&ndash;FR-I22 and FR-C1&ndash;FR-C6). Java source paths below are relative to <code>migration/carddemo/backend/src/main/java/com/carddemo/</code> and tests to <code>&hellip;/src/test/java/com/carddemo/</code>.</p>
+<table>
+  <colgroup><col style="width:18%"><col style="width:11%"><col style="width:45%"><col style="width:26%"></colgroup>
+  <tr><th>Legacy asset</th><th>Disposition</th><th>Target component</th><th>Test evidence</th></tr>
+  <tr><td class="mono">INTCALC.jcl STEP15 / CBACT04C</td><td>Rewrite</td><td>Spring Batch job <code>INTCALC</code>, step <code>STEP15</code> (50 accounts per chunk): <code>batch/intcalc/InterestCalculationJobConfiguration.java</code> (<code>new JobBuilder("INTCALC", &hellip;)</code> at <code>:98</code>, <code>CHUNK_SIZE = 50</code> at <code>:59</code>), <code>AccountBalanceGroupReader</code>, <code>InterestCalculator</code>, <code>InterestPostingWriter</code>, <code>TranIdSequence</code>, <code>Db2Timestamp</code>. <code>PARM</code> becomes required 10-character job parameter <code>run.date</code>. <strong>Deliberate improvements:</strong> transactional chunks prevent partial account updates on a failing chunk (FR-I21), and <code>TranIdSequence</code> resumes from step execution context on restart (FR-I13a).</td><td class="mono">batch/intcalc/InterestCalculatorTest (truncatesInterestTowardsZero, fallsBackToTheDefaultDisclosureGroup, lastAccountOfTheRunIsNeverUpdated, computesNoFees); InterestCalculationJobIntegrationTest; InterestCalculationJobFailureTest (rejectsARunDateThatIsNotTenCharacters, abendsAndPostsNothingWhenACardXrefIsMissing); AccountBalanceGroupReaderTest; TranIdSequenceTest; Db2TimestampTest</td></tr>
+  <tr><td class="mono">COMBTRAN.jcl STEP05R (SORT) + STEP10 (IDCAMS REPRO)</td><td>Rewrite</td><td>Spring Batch job <code>COMBTRAN</code>, steps <code>STEP05R</code> and <code>STEP10</code>: <code>batch/intcalc/CombineTransactionsJobConfiguration.java</code> (<code>new JobBuilder("COMBTRAN", &hellip;)</code> at <code>:70</code>), <code>CombineTransactionsTasklet</code> (sorts live <code>transactions</code> rows and <code>SYSTRAN</code> file ascending on 16-byte id), <code>TransactionRecordLine</code>. <code>STEP10</code> writes via <code>JpaItemWriter</code> (merge). <strong>Behaviour change:</strong> re-loading an existing key upserts instead of raising a duplicate-key error (FR-C4, Q-05). Requires <code>run.date</code> parameter.</td><td class="mono">batch/intcalc/CombineTransactionsJobIntegrationTest (runsBothStepsAndSortsTheCombinedFileByTransactionId, combinesTheMasterWithSystranAndReprosItBack, failsWhenTheSystranGenerationIsMissing, loadsTheInterestTransactionsInterestCalculationJustGenerated); TransactionRecordLineTest</td></tr>
+  <tr><td class="mono">SYSTRAN / TRANSACT.COMBINED GDGs</td><td>Rehost (as flat files)</td><td>Fixed 350-byte files per <code>run.date</code> under <code>carddemo.batch.intcalc.work-dir</code> (default <code>target/batch/intcalc</code>, <code>src/main/resources/application.yml:45</code>) managed by <code>batch/intcalc/SystranFiles.java</code>; overridable via <code>systran.file</code> and <code>combined.file</code> job parameters. No <code>LIMIT(5)</code> roll-off.</td><td class="mono">InterestCalculationJobIntegrationTest.writesTheSystranGeneration; TransactionRecordLineTest</td></tr>
+  <tr><td class="mono">TRANSACT.BKUP(0) as SORTIN / TRANBKP upstream</td><td>Retire (replaced); TRANBKP not yet migrated</td><td><code>CombineTransactionsTasklet</code> reads the live <code>transactions</code> table ordered by id instead of a backup GDG (<code>CombineTransactionsTasklet.java:28-31,61-63</code>, boundary B-12.3). No Spring Batch <code>TRANBKP</code> job exists in <code>migration/carddemo/backend</code> (verified via <code>new JobBuilder(</code> grep) (Q-14).</td><td class="mono">CombineTransactionsJobIntegrationTest.combinesTheMasterWithSystranAndReprosItBack</td></tr>
+  <tr><td class="mono">VSAM KSDS: TCATBALF, DISCGRP, ACCTDATA, CARDXREF + AIX, TRANSACT</td><td>Rewrite (data)</td><td>Relational tables in <code>src/main/resources/db/migration/V1__baseline_carddemo_estate.sql</code>: <code>transaction_category_balances</code> (<code>:118-124</code>), <code>disclosure_groups</code> (<code>:127-133</code>), <code>accounts</code> (<code>:17-31</code>), <code>card_xref</code> + <code>idx_card_xref_acct</code> (<code>:70-77</code>), <code>transactions</code> (<code>:80-95</code>).</td><td class="mono">common/SchemaAndSeedTest; InterestCalculationJobIntegrationTest; CombineTransactionsJobIntegrationTest</td></tr>
+  <tr><td class="mono">WAITSTEP.jcl / COBSWAIT / MVSWAIT / ASMWAIT</td><td>Rewrite</td><td>Spring Batch job <code>WAITSTEP</code>: <code>batch/operations/WaitStepJobConfiguration.java</code> (<code>new JobBuilder("WAITSTEP", &hellip;)</code> at <code>:72</code>), <code>WaitControlCard</code> (centiseconds control card; rejects non-numeric cards).</td><td class="mono">batch/operations/WaitStepJobTest; WaitControlCardTest</td></tr>
+  <tr><td class="mono">CLOSEFIL.jcl / OPENFIL.jcl (SDSF + CEMT)</td><td>Retire</td><td>No target job (boundary B-15): one shared PostgreSQL database with transactional concurrency control removes CICS VSAM file quiescing (<code>docs/migration/streams/OperationsChain/OperationsChain_functional_requirement.md:41</code>, FR-OC-20).</td><td class="mono">batch/operations/FileControlJobsRemovedTest.noFileOpenOrCloseJobExistsInTheTarget</td></tr>
+  <tr><td class="mono">Control-M MONTHLY-InterestCalculation</td><td>Rewrite (contract only)</td><td>No scheduler is migrated (boundary B-14). The four monthly edges and condition names are recorded in <code>batch/operations/OperationsChainSchedule.java:47-54</code> and <code>docs/migration/streams/OperationsChain/OperationsChain_orchestration_contract.md</code>. Jobs launch via <code>batch/BatchJobLauncher.java</code> (exit <code>0</code> or <code>12</code>).</td><td class="mono">batch/operations/OperationsChainScheduleTest.controlMGraphMatchesTheFolderDefinitions</td></tr>
+  <tr><td class="mono">CEE3ABD U0999</td><td>Rewrite</td><td><code>common/batch/AbendService</code> fails the step; <code>BatchJobLauncher</code> returns process exit code <code>12</code> (<code>BatchJobLauncher.java:46</code>).</td><td class="mono">InterestCalculationJobFailureTest.abendsAndPostsNothingWhenACardXrefIsMissing</td></tr>
+  <tr><td class="mono">scripts/run_interest_calc.sh</td><td>Retire</td><td>Developer FTP-to-JES script; no target counterpart (Q-04).</td><td>&mdash;</td></tr>
+</table>
+
+<h2 id="open">11. Assumptions, technical debt &amp; open questions</h2>
+<table>
+  <colgroup><col style="width:7%"><col style="width:12%"><col style="width:51%"><col style="width:20%"><col style="width:10%"></colgroup>
+  <tr><th>ID</th><th>Type</th><th>Description</th><th>Owner</th><th>Status</th></tr>
+  <tr><td class="id">Q-01</td><td>Question</td><td>Control-M flags every month (<code>JAN</code>&ndash;<code>DEC="1"</code>) with <code>RULE_BASED_CALENDARS NAME="*"</code> (<code>app/scheduler/CardDemo.controlm:65-91</code>) but defines no day-of-month or UK business-day calendar. Which billing-cycle date should trigger the monthly run?</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-02</td><td>Question</td><td>Only latest submission time (<code>TIMETO="23:00"</code>) is present in source; no earliest start time, elapsed-time SLA or WPB card portfolio volume is defined. Needed to size target batch throughput and validate PRA SS1/21 impact tolerances (NFR-01, NFR-02).</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-03</td><td>Question</td><td>Control-M uses personal id <code>xuemingh</code> (<code>CardDemo.controlm:65-87</code>), JCL has no <code>USER=</code>, and CA-7 shows <code>OWNER= *NONE*</code> (<code>CardDemo.ca7:35</code>). Which functional batch ID and RACF profiles will own the datasets and SDSF/CICS modify authority in production?</td><td>Cybersecurity &ndash; Identity &amp; Access Management (RACF)</td><td>Open</td></tr>
+  <tr><td class="id">Q-04</td><td>Question</td><td>Three different job sequences exist: Control-M (<code>CLOSEFIL &rarr; INTCALC &rarr; COMBTRAN &rarr; WAITSTEP &rarr; OPENFIL</code>, followed here), <code>README.md:225-228</code> (<code>POSTTRAN &rarr; INTCALC &rarr; TRANBKP &rarr; COMBTRAN</code>), and <code>scripts/run_interest_calc.sh:14-34</code> (<code>CLOSEFIL &rarr; INTCALC &rarr; TRANBKP &rarr; COMBTRAN &rarr; TRANIDX &rarr; OPENFIL</code>, no <code>WAITSTEP</code>, no RC checks). In the Control-M order nothing runs <code>TRANBKP</code> to empty <code>TRANSACT</code> before <code>COMBTRAN</code>, and <code>TRANIDX</code> is not run to rebuild the AIX. Confirm the authoritative production sequence.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-05</td><td>Debt</td><td><code>COMBTRAN STEP10</code> <code>REPRO</code> omits <code>REPLACE</code> and <code>COND=</code> (<code>app/jcl/COMBTRAN.jcl:41-48</code>): loading into a non-empty master fails on duplicate keys, and <code>REPRO</code> still runs after a failed <code>SORT</code>. The target uses JPA merge (upsert, FR-C4). Confirm upsert behaviour is acceptable rather than failing fast on duplicate transaction ids.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-06</td><td>Debt</td><td><code>CBACT04C</code> never updates the final account in <code>TCATBALF</code> key order (unreachable <code>ELSE</code> at <code>CBACT04C.cbl:219-221</code>), has no idempotency key and takes no pre-run <code>ACCTDATA</code> backup (&sect;6.3). Target S-12 preserves the last-account defect for parity (<code>InterestCalculatorTest.lastAccountOfTheRunIsNeverUpdated</code>). Under FCA Consumer Duty (PRIN 2A) and CONC, decide whether to remediate the last-account defect before live cut-over and specify the rerun-protection control.</td><td>Card Account Servicing</td><td>Open</td></tr>
+  <tr><td class="id">Q-07</td><td>Question</td><td>No scheduler condition links <code>INTCALC</code> to <code>POSTTRAN</code> completion or links <code>OPENFIL</code> to downstream <code>CREASTMT</code> statement generation (<code>CardDemo.controlm:65,87-91</code>). The daily chain itself differs between CA-7 SCHID=030 and Control-M <code>DAILY-TransactionBackup</code>. Confirm end-to-end month-end orchestration across posting, interest and statements.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-08</td><td>Debt</td><td><code>WS-TRANID-SUFFIX</code> is <code>PIC 9(06)</code> with no <code>ON SIZE ERROR</code> (<code>CBACT04C.cbl:173,474</code>), wrapping after 999,999 priced balances; <code>WS-RECORD-COUNT</code> is never printed (<code>:172,192</code>); and GDG bases retain only 5 generations (<code>DEFGDGB.jcl:24-58</code>). Confirm WPB card balance-category count stays within limit (or widen the target sequence) and specify retention under FCA SYSC.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-09</td><td>Question</td><td><code>CBACT04C</code> computes simple monthly interest <code>balance &times; rate &divide; 1200</code> truncated towards zero, charges credit balances negative interest, skips fee calculation (<code>1400-COMPUTE-FEES</code> stub, <code>:518-520</code>), and does <em>not</em> calculate a UK statutory APR, interest-free grace period, or FCA CONC 6.7 persistent-debt intervention. Confirm whether these rules live outside CardDemo or represent target-state functional gaps under CONC and Consumer Duty (PRIN 2A).</td><td>Card Account Servicing</td><td>Open</td></tr>
+  <tr><td class="id">Q-10</td><td>Question</td><td>CardDemo has no general-ledger or regulatory-reporting interface. Confirm how monthly interest income (<code>TRAN-TYPE-CD='01'</code>, <code>TRAN-CAT-CD='0005'</code>) and <code>ACCTDATA</code> balance movements reconcile to HSBC UK's general ledger and FCA/PRA returns.</td><td>Cards Finance &amp; Regulatory Reporting</td><td>Open</td></tr>
+  <tr><td class="id">Q-11</td><td>Debt</td><td>Minor legacy/doc defects: (1) <code>CBACT04C.cbl:281</code> logs <code>ERROR OPENING DALY REJECTS FILE</code> on a <code>DISCGRP</code> open failure (copy-paste from <code>CBTRN02C</code>); (2) Control-M assigns <code>JOBISN="4"</code> to both <code>WAITSTEP</code> and <code>OPENFIL</code> (<code>CardDemo.controlm:81,87</code>); (3) <code>CLOSEFIL</code>/<code>OPENFIL</code> do not verify CEMT success; (4) <code>README.md:313,318</code> misstates <code>CLOSEFIL</code>/<code>OPENFIL</code> as <code>IEFBR14</code>; (5) <code>migration/carddemo/README.md:32</code> names package <code>com.carddemo.batch.interest</code>, whereas the code lives in <code>com.carddemo.batch.intcalc</code>.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-12</td><td>Question</td><td><code>CLOSEFIL</code> closes <code>USRSEC</code> even though no job in this chain reads it (<code>app/jcl/CLOSEFIL.jcl:30</code>), blocking colleague sign-on (<code>CC00</code>) for the entire batch window. Confirm this is intentional due to shared JCL.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-13</td><td>Question</td><td><code>CBACT04C.cbl:193</code> echoes every <code>TCATBALF</code> record to <code>SYSOUT</code>, and target <code>SYSTRAN</code> / <code>TRANSACT.COMBINED</code> flat files hold full 16-digit PANs in <code>carddemo.batch.intcalc.work-dir</code>. Confirm PCI DSS v4.0 encryption/purging and UK GDPR data-minimisation controls for logs and work files.</td><td>Data Privacy Office</td><td>Open</td></tr>
+  <tr><td class="id">Q-14</td><td>Question</td><td>Target <code>COMBTRAN</code> reads the live <code>transactions</code> table instead of <code>TRANSACT.BKUP(0)</code>, and no target <code>TRANBKP</code> job exists. Confirm whether a pre-merge point-in-time database snapshot is required for operational resilience and audit evidence.</td><td>Operational Resilience</td><td>Open</td></tr>
+  <tr><td class="id">A-01</td><td>Assumption</td><td>HSBC UK entity mapping: <code>CUSTDATA</code> = WPB personal customer; <code>ACCTDATA</code> = credit card account (credit limit, current balance, statement cycle); <code>CARDDATA</code> = card plastic / PAN; <code>CARDXREF</code> = card-to-account-to-customer link; <code>TRANSACT</code> = card transactions (purchases, cash advances, payments, fees, interest); transaction types/categories = HSBC UK transaction codes and balance categories; <code>TCATBALF</code> = balances by category; <code>DISCGRP</code> = interest-rate groups behind the quoted APR; pending authorisations (IMS) = card authorisations awaiting clearing. Legacy identifiers are preserved verbatim.</td><td>Card Account Servicing</td><td>Open</td></tr>
+  <tr><td class="id">A-02</td><td>Assumption</td><td>Owner teams and RACI (&sect;9.1) are assumed HSBC UK team names: WPB Cards Technology &ndash; Batch Services; Cards Operations; Card Account Servicing; Cards Finance &amp; Regulatory Reporting; Cybersecurity &ndash; Identity &amp; Access Management (RACF); Data Privacy Office; Operational Resilience.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">A-03</td><td>Assumption</td><td>Brand bar, division title (&ldquo;Wealth &amp; Personal Banking Technology &mdash; Mainframe Modernisation&rdquo;) and &ldquo;Internal&rdquo; classification come from the HSBC UK FRD template.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">A-04</td><td>Assumption</td><td>All monetary amounts are read as GBP. CardDemo datasets carry no currency code and <code>CBACT04C</code> performs no currency conversion.</td><td>Cards Finance &amp; Regulatory Reporting</td><td>Open</td></tr>
+  <tr><td class="id">A-05</td><td>Assumption</td><td>WPB UK credit card servicing is assumed to be an HSBC UK Bank plc Important Business Service under PRA SS1/21 and FCA PS21/3, making this monthly billing chain high criticality despite Control-M <code>CRITICAL="0"</code>.</td><td>Operational Resilience</td><td>Open</td></tr>
+  <tr><td class="id">A-06</td><td>Assumption</td><td>An HSBC UK records-retention policy governs posted card transactions and batch artefacts in line with FCA SYSC and UK GDPR; specific retention periods are not defined in source.</td><td>Data Privacy Office</td><td>Open</td></tr>
+</table>
+
+<footer>
+  <div class="legal">
+    Functional Requirement Document &mdash; aws-mainframe-modernization-carddemo, MonthlyInterestCalculation batch chain (<a href="index.html">FRD index</a>). Verified against branch <code>devin/carddemo-integration</code>.<br>
+    Classification: INTERNAL. &copy; HSBC UK Bank plc. For internal use only.
+  </div>
+  <div class="brand">
+    <svg viewBox="0 0 400 200" role="img" aria-label="HSBC">
+      <polygon points="0,100 100,0 100,200" fill="#db0011"/>
+      <polygon points="400,100 300,0 300,200" fill="#db0011"/>
+      <polygon points="100,0 300,0 200,100" fill="#db0011"/>
+      <polygon points="100,200 300,200 200,100" fill="#db0011"/>
+      <polygon points="100,0 200,100 100,200" fill="#ffffff"/>
+      <polygon points="300,0 200,100 300,200" fill="#ffffff"/>
+    </svg>
+    <span class="wordmark">HSBC UK</span>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
