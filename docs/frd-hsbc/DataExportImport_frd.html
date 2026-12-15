@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSBC — FRD — DataExportImport</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.mermaid) {
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          primaryColor: "#ffffff", primaryBorderColor: "#db0011", primaryTextColor: "#000000",
+          lineColor: "#333333", fontFamily: "Univers Next for HSBC, Arial, Helvetica, sans-serif"
+        }
+      });
+    }
+  });
+</script>
+<style>
+  :root {
+    --hsbc-red: #db0011; --hsbc-red-dark: #af000d; --black: #000000;
+    --ink: #333333; --muted: #767676; --line: #d7d8d6; --bg: #ffffff;
+    --panel: #f3f3f3; --panel-2: #ededed;
+    --warn-bg: #fbe9ea; --warn-line: #db0011;
+    --tag-batch: #000000; --tag-online: #00847f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Univers Next for HSBC", "Univers", Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+  a { color: var(--hsbc-red); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Brand bar */
+  .brand-bar { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .brand-bar .inner { max-width: 1080px; margin: 0 auto; padding: 14px 40px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { height: 28px; width: auto; display: block; }
+  .brand .wordmark { font-weight: 700; font-size: 1.35em; letter-spacing: 0.02em; color: var(--black); line-height: 1; }
+  .brand .division { border-left: 1px solid var(--line); padding-left: 12px; margin-left: 4px; font-size: 0.82em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .classification { font-size: 0.72em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hsbc-red); border: 1px solid var(--hsbc-red); padding: 3px 10px; }
+  .red-rule { height: 4px; background: var(--hsbc-red); }
+
+  .page { max-width: 1080px; margin: 0 auto; padding: 32px 40px 80px; }
+
+  header.doc-head { padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .doc-kicker { font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.12em; color: var(--hsbc-red); font-weight: 700; margin-bottom: 8px; }
+  h1 { font-size: 2em; font-weight: 300; margin: 0 0 6px; color: var(--black); letter-spacing: -0.01em; }
+  h1 strong { font-weight: 700; }
+  h2 { font-size: 1.25em; font-weight: 700; margin: 44px 0 12px; padding: 0 0 6px 14px; border-left: 4px solid var(--hsbc-red); border-bottom: 1px solid var(--line); color: var(--black); }
+  h3 { font-size: 1.02em; font-weight: 700; margin: 24px 0 8px; color: var(--black); }
+  .subtitle { color: var(--muted); font-size: 0.98em; }
+
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 0; color: #fff; font-size: 0.5em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; vertical-align: middle; position: relative; top: -4px; }
+  .tag.batch { background: var(--tag-batch); }
+  .tag.online { background: var(--tag-online); }
+
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92em; }
+  th, td { border: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--black); color: #fff; font-weight: 700; font-size: 0.85em; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 2px solid var(--hsbc-red); }
+  tr:nth-child(even) td { background: var(--panel); }
+  code, .mono { font-family: "Consolas", "Menlo", monospace; font-size: 0.93em; background: var(--panel-2); padding: 1px 4px; border-radius: 0; color: var(--black); }
+
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 16px 0; }
+  .meta-grid .cell { background: var(--panel); border-top: 3px solid var(--hsbc-red); padding: 10px 12px; }
+  .meta-grid .cell .k { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .meta-grid .cell .v { font-weight: 700; color: var(--black); }
+
+  .note { background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: 10px 14px; margin: 14px 0; font-size: 0.92em; color: var(--black); }
+  .diagram { background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--hsbc-red); padding: 16px; overflow-x: auto; }
+
+  nav.toc { background: var(--panel); border-left: 4px solid var(--black); padding: 12px 20px; font-size: 0.92em; }
+  nav.toc strong { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em; color: var(--black); }
+  nav.toc ol { margin: 6px 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc li { break-inside: avoid; }
+  nav.toc a { color: var(--ink); }
+  nav.toc a:hover { color: var(--hsbc-red); }
+
+  footer { margin-top: 60px; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 0.82em; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  footer .legal { max-width: 70%; }
+  footer .brand svg { height: 18px; }
+  footer .brand .wordmark { font-size: 0.95em; }
+
+  @media print {
+    .page { padding: 0 0 40px; }
+    h2 { break-after: avoid; }
+    table, .diagram, .note { break-inside: avoid; }
+  }
+</style>
+<style>
+  td, th, .cell .v, code, .mono { overflow-wrap: anywhere; }
+  th { overflow-wrap: normal; word-break: normal; }
+  td.id { white-space: nowrap; }
+  td:not(.mono) { overflow-wrap: break-word; }
+  td code, td .mono { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<div class="brand-bar">
+  <div class="inner">
+    <div class="brand">
+      <svg viewBox="0 0 400 200" role="img" aria-label="HSBC">
+        <polygon points="0,100 100,0 100,200" fill="#db0011"/>
+        <polygon points="400,100 300,0 300,200" fill="#db0011"/>
+        <polygon points="100,0 300,0 200,100" fill="#db0011"/>
+        <polygon points="100,200 300,200 200,100" fill="#db0011"/>
+        <polygon points="100,0 200,100 100,200" fill="#ffffff"/>
+        <polygon points="300,0 200,100 300,200" fill="#ffffff"/>
+      </svg>
+      <span class="wordmark">HSBC UK</span>
+      <span class="division">Wealth &amp; Personal Banking Technology &mdash; Mainframe Modernisation</span>
+    </div>
+    <span class="classification">Internal</span>
+  </div>
+</div>
+<div class="red-rule"></div>
+
+<div class="page">
+
+<header class="doc-head">
+  <div class="doc-kicker">Functional Requirement Document</div>
+  <h1><strong>DataExportImport</strong> <span class="tag batch">Batch</span></h1>
+  <div class="subtitle">Master-data export and import for HSBC UK WPB credit cards: CBEXPORT unloads the five CardDemo VSAM masters (customers, credit card accounts, card cross-references, card transactions and card plastics) into one 500-byte multi-record file; CBIMPORT splits that file back into one normalised sequential file per entity. FTPJCL is a stand-alone FTP sample that never references the export file.</div>
+</header>
+
+<div class="meta-grid">
+  <div class="cell"><div class="k">Stream type</div><div class="v">Batch cycle (manual, on demand)</div></div>
+  <div class="cell"><div class="k">Application</div><div class="v">CARDDEMO</div></div>
+  <div class="cell"><div class="k">Scheduler table / CICS group</div><div class="v">None &mdash; manual run; no entry in <code>app/scheduler/CardDemo.ca7</code> or <code>app/scheduler/CardDemo.controlm</code></div></div>
+  <div class="cell"><div class="k">Owner</div><div class="v">WPB Cards Technology &ndash; Batch Services (job owner); Cards Operations (run and support); Card Account Servicing (business owner) &mdash; assumption, Q-12</div></div>
+  <div class="cell"><div class="k">Run window / availability</div><div class="v">Not defined in repo; colleague-submitted on demand</div></div>
+  <div class="cell"><div class="k">Calendar / frequency</div><div class="v">On demand, for a card-platform migration or data-centre move (assumption, Q-13; <code>app/jcl/CBEXPORT.jcl:19-20</code>)</div></div>
+  <div class="cell"><div class="k">Criticality</div><div class="v">Low for daily card servicing (no master updated); high data sensitivity (PAN, CVV, WPB customer PII, GBP balances)</div></div>
+  <div class="cell"><div class="k">Doc status</div><div class="v">DRAFT</div></div>
+</div>
+
+<table>
+  <tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr>
+  <tr><td>0.1</td><td>2026-12-15</td><td>Devin</td><td>Initial draft</td></tr>
+</table>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#purpose">Business purpose</a></li>
+    <li><a href="#flow">Flow diagram</a></li>
+    <li><a href="#inventory">Job / screen inventory</a></li>
+    <li><a href="#dependencies">Dependencies</a></li>
+    <li><a href="#requirements">Functional requirements</a></li>
+    <li><a href="#restart">Restart, recovery &amp; error handling</a></li>
+    <li><a href="#nfr">Non-functional requirements</a></li>
+    <li><a href="#interfaces">Interfaces &amp; data layouts</a></li>
+    <li><a href="#security">Security &amp; access</a></li>
+    <li><a href="#target">Target-state mapping</a></li>
+    <li><a href="#open">Assumptions, debt &amp; open questions</a></li>
+  </ol>
+</nav>
+
+<h2 id="purpose">1. Business purpose</h2>
+<p>Read as the HSBC UK Bank plc Wealth and Personal Banking (WPB) UK credit card servicing platform (assumption Q-12), this chain performs a bulk extract and reload of the credit card master book &mdash; for example, to support a card-platform migration or a data-centre move within the ring-fenced bank estate (assumption Q-13). <code>CBEXPORT</code> reads, in fixed sequence, every WPB personal customer (<code>CUSTDATA</code> / CICS <code>CUSTDAT</code>), every credit card account with its GBP credit limit, cash limit, current balance, statement-cycle totals and interest-rate disclosure group (<code>ACCTDATA</code> / <code>ACCTDAT</code>), every card-to-account-to-customer link (<code>CARDXREF</code> / <code>CCXREF</code>), every card transaction including purchases, cash advances, payments, fees and interest (<code>TRANSACT</code>), and every card plastic / PAN record (<code>CARDDATA</code> / <code>CARDDAT</code>). It writes all five into a single 500-byte multi-record VSAM KSDS, <code>AWS.M2.CARDDEMO.EXPORT.DATA</code>, stamping each record with a one-byte type code, a run timestamp, a global sequence number and a fixed branch/region stamp (<code>app/cbl/CBEXPORT.cbl:8-10</code>, <code>app/cbl/CBEXPORT.cbl:27-30</code>, <code>app/cpy/CVEXPORT.cpy:9-19</code>). <code>CBIMPORT</code> reads that file, dispatches on the type byte, and writes one normalised sequential file per entity plus an error file for unrecognised record types (<code>app/cbl/CBIMPORT.cbl:8-11</code>, <code>app/cbl/CBIMPORT.cbl:28-32</code>).</p>
+<p>The chain is colleague-submitted. No CA-7 job, CA-7 trigger or Control-M folder names <code>CBEXPORT</code>, <code>CBIMPORT</code> or <code>FTPJCLS</code>, and the README batch run book (<code>README.md:207-233</code>) omits them. The only verified hand-off in source is the shared dataset: <code>CBEXPORT</code> writes <code>AWS.M2.CARDDEMO.EXPORT.DATA</code> (<code>app/jcl/CBEXPORT.jcl:62-63</code>) and <code>CBIMPORT</code> reads the same DSN (<code>app/jcl/CBIMPORT.jcl:28-29</code>). <code>app/jcl/FTPJCL.JCL</code> (job card <code>FTPJCLS</code>) PUTs an unrelated dataset, <code>'AWS.M2.CARDEMO.FTP.TEST'</code>, in <code>ASCII</code> mode (<code>app/jcl/FTPJCL.JCL:36</code>, <code>:40</code>) and never references either program or the export file. The real chain is therefore <strong>CBEXPORT &rarr; CBIMPORT</strong> via <code>AWS.M2.CARDDEMO.EXPORT.DATA</code>, with <code>FTPJCL</code> a disconnected stand-alone transfer sample (boundary B-12, Q-06).</p>
+<p>If the chain does not run, HSBC UK has no bulk extract of the card book and a planned platform migration or data-centre cut-over cannot load opening customer, account, card and GBP transaction balances. Routine card servicing (daily transaction posting, monthly Consumer Credit Act 1974 s.78 statements and month-end interest) is unaffected: <code>CBEXPORT</code> opens all five masters <code>INPUT</code> only (<code>app/cbl/CBEXPORT.cbl:200-233</code>) and <code>CBIMPORT</code> writes new sequential datasets without modifying any VSAM master (<code>app/cbl/CBIMPORT.cbl:43-71</code>, <code>app/jcl/CBIMPORT.jcl:33-60</code>).</p>
+<table>
+  <colgroup><col style="width:28%"><col style="width:72%"></colgroup>
+  <tr><th>Business capability</th><th>How this stream serves it</th></tr>
+  <tr><td>Card-platform migration / data-centre move (assumption Q-13)</td><td>Produces a single self-describing extract holding all five WPB credit card masters for transfer to a target platform (<code>app/jcl/CBEXPORT.jcl:19-20</code>). The whole estate is exported; branch/region are fixed at <code>0001</code>/<code>NORTH</code> (<code>app/cbl/CBEXPORT.cbl:278-279</code>).</td></tr>
+  <tr><td>Target-platform data onboarding</td><td>Rebuilds the standard estate layouts <code>CVCUS01Y</code> (500 bytes, WPB personal customer), <code>CVACT01Y</code> (300, credit card account), <code>CVACT03Y</code> (50, card-to-account-to-customer link), <code>CVTRA05Y</code> (350, card transaction) and <code>CVACT02Y</code> (150, card plastic) (<code>app/cbl/CBIMPORT.cbl:81-104</code>) for downstream load jobs.</td></tr>
+  <tr><td>Migration reconciliation (Cards Finance &amp; Regulatory Reporting)</td><td>Both programs print per-entity and total record counts to SYSOUT so colleagues can reconcile extracted vs imported volumes (<code>app/cbl/CBEXPORT.cbl:563-573</code>, <code>app/cbl/CBIMPORT.cbl:465-478</code>). No GBP amount or hash totals are produced (Q-10).</td></tr>
+  <tr><td>Data-quality exception capture</td><td>Records with an unrecognised type code are routed to <code>AWS.M2.CARDDEMO.IMPORT.ERRORS</code> while valid records continue to import (<code>app/cbl/CBIMPORT.cbl:425-446</code>).</td></tr>
+</table>
+
+<h2 id="flow">2. Flow diagram</h2>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    OP(["Colleague submit (manual: no CA-7 or Control-M entry)"])
+    subgraph J1["Job CBEXPORT (app/jcl/CBEXPORT.jcl)"]
+        S1["STEP01 PGM=IDCAMS<br/>DELETE EXPORT.DATA CLUSTER PURGE<br/>SET MAXCC = 0<br/>DEFINE KSDS KEYS(4 28) RECORDSIZE(500 500)"]
+        S2["STEP02 PGM=CBEXPORT<br/>Read 5 masters; write C, A, X, T, D records"]
+        S1 -->|"no COND= on STEP02: always runs"| S2
+    end
+    M[("5 VSAM masters, DISP=SHR<br/>CUSTDATA ACCTDATA CARDXREF<br/>TRANSACT CARDDATA")]
+    X[("AWS.M2.CARDDEMO.EXPORT.DATA<br/>KSDS, 500-byte records")]
+    OP --> S1
+    M --> S2
+    S2 --> X
+    S2 -.->|"OPEN / READ / WRITE error: CALL CEE3ABD"| AB(["Abend: resolve issue, rerun CBEXPORT from STEP01"])
+    X -->|"colleague submits after CBEXPORT ends normally (GOBACK)"| I
+    subgraph J3["Job CBIMPORT (app/jcl/CBIMPORT.jcl)"]
+        I["STEP01 PGM=CBIMPORT<br/>dispatch on EXPORT-REC-TYPE"]
+    end
+    I --> O[("CUSTDATA / ACCTDATA / CARDXREF / TRANSACT .IMPORT<br/>IMPORT.ERRORS<br/>DISP=(NEW,CATLG,DELETE)")]
+    I -.->|"missing CARDOUT DD: OPEN fails, CALL CEE3ABD"| AB2(["Abend as shipped (Q-03)"])
+    subgraph J2["Job FTPJCLS (app/jcl/FTPJCL.JCL): disconnected"]
+        F["STEP1 PGM=FTP, ASCII<br/>PUT 'AWS.M2.CARDEMO.FTP.TEST' welcome.txt"]
+    end
+    OP -.->|"stand-alone submit, no dataset link"| F
+    F -.-> R[("External FTP host /ftpfolder")]
+</pre>
+</div>
+<div class="note"><strong>Gating conditions:</strong> No scheduler release rules exist. Neither <code>app/scheduler/CardDemo.ca7</code> (570 lines) nor <code>app/scheduler/CardDemo.controlm</code> (92 lines) contains any job, trigger, <code>INCOND</code> or <code>OUTCOND</code> for <code>CBEXPORT</code>, <code>CBIMPORT</code> or <code>FTPJCLS</code>. Cards Operations colleagues enforce the run order based on the data dependency: <code>CBIMPORT</code> runs only after <code>CBEXPORT</code> completes and writes <code>AWS.M2.CARDDEMO.EXPORT.DATA</code> (<code>app/jcl/CBEXPORT.jcl:62-63</code>, <code>app/jcl/CBIMPORT.jcl:28-29</code>). None of the three JCL members defines <code>COND=</code> or <code>IF/THEN</code>: <code>CBEXPORT</code> <code>STEP02</code> runs regardless of <code>STEP01</code>'s return code (<code>app/jcl/CBEXPORT.jcl:24-43</code>), and <code>SET MAXCC = 0</code> masks a "cluster not found" return from the initial <code>DELETE</code> (<code>app/jcl/CBEXPORT.jcl:27-28</code>). Neither COBOL program sets <code>RETURN-CODE</code>; normal completion is <code>GOBACK</code> (<code>app/cbl/CBEXPORT.cbl:158</code>, <code>app/cbl/CBIMPORT.cbl:171</code>) and fatal errors terminate via <code>CALL 'CEE3ABD'</code> (<code>app/cbl/CBEXPORT.cbl:579</code>, <code>app/cbl/CBIMPORT.cbl:484</code>). <code>FTPJCLS</code> has no dataset link to either job (dashed). The chain is not wrapped in <code>CLOSEFIL</code>/<code>OPENFIL</code> (Q-07).</div>
+
+<h2 id="inventory">3. Job / screen inventory</h2>
+<table>
+  <colgroup><col style="width:7%"><col style="width:16%"><col style="width:11%"><col style="width:40%"><col style="width:26%"></colgroup>
+  <tr><th>Order</th><th>Job / Tranid</th><th>Program(s)</th><th>Function</th><th>Restart point / entry condition</th></tr>
+  <tr><td>1</td><td class="mono">CBEXPORT / STEP01</td><td class="mono">IDCAMS</td><td><code>DELETE AWS.M2.CARDDEMO.EXPORT.DATA CLUSTER PURGE</code>, <code>SET MAXCC = 0</code>, then <code>DEFINE CLUSTER ... INDEXED KEYS(4 28) RECORDSIZE(500 500) CYLINDERS(10 5) FREESPACE(10 10) SHAREOPTIONS(2 3)</code> (<code>app/jcl/CBEXPORT.jcl:24-38</code>).</td><td>Idempotent; always restartable here. Entry: none (a missing cluster is tolerated).</td></tr>
+  <tr><td>1</td><td class="mono">CBEXPORT / STEP02</td><td class="mono">CBEXPORT</td><td>Reads <code>CUSTFILE</code>, <code>ACCTFILE</code>, <code>XREFFILE</code>, <code>TRANSACT</code> and <code>CARDFILE</code> sequentially; writes one 500-byte export record per input record to <code>EXPFILE</code> (<code>app/jcl/CBEXPORT.jcl:43-63</code>, <code>app/cbl/CBEXPORT.cbl:151-157</code>). No PARM, no SYSIN.</td><td>No checkpoint; rerun full job from <code>STEP01</code>. Entry: all five VSAM masters exist and open cleanly (<code>app/jcl/CBEXPORT.jcl:49-58</code>).</td></tr>
+  <tr><td>2</td><td class="mono">CBIMPORT / STEP01</td><td class="mono">CBIMPORT</td><td>Reads <code>EXPFILE</code> sequentially and dispatches on <code>EXPORT-REC-TYPE</code>. Writes <code>CUSTOUT</code>, <code>ACCTOUT</code>, <code>XREFOUT</code>, <code>TRNXOUT</code> and <code>CARDOUT</code> in copybook layout, and <code>ERROUT</code> for unknown types (<code>app/jcl/CBIMPORT.jcl:22-60</code>, <code>app/cbl/CBIMPORT.cbl:272-285</code>).</td><td>No checkpoint. Delete all catalogued <code>DISP=(NEW,CATLG,DELETE)</code> outputs before rerunning (<code>app/jcl/CBIMPORT.jcl:33-60</code>). Entry: <code>EXPFILE</code> exists and a <code>CARDOUT</code> DD has been added (Q-03).</td></tr>
+  <tr><td>&mdash;</td><td class="mono">FTPJCLS (member FTPJCL.JCL)</td><td class="mono">FTP</td><td>Stand-alone transfer sample, not wired to the chain. Connects to <code>172.31.21.124</code>, sets <code>ASCII</code> mode, runs <code>cd /ftpfolder</code> and <code>PUT 'AWS.M2.CARDEMO.FTP.TEST' welcome.txt</code> (<code>app/jcl/FTPJCL.JCL:30-41</code>). Header comment says "FTP JOB TO RECEIVE A FILE" whereas the SYSIN issues a <code>PUT</code> (<code>app/jcl/FTPJCL.JCL:22</code>, <code>:40</code>).</td><td>Stand-alone; resubmit on failure. Does not touch <code>AWS.M2.CARDDEMO.EXPORT.DATA</code> as shipped (Q-06).</td></tr>
+</table>
+
+<h2 id="dependencies">4. Dependencies</h2>
+<h3>4.1 DB2 tables</h3>
+<table>
+  <colgroup><col style="width:12%"><col style="width:10%"><col style="width:20%"><col style="width:58%"></colgroup>
+  <tr><th>Table</th><th>Access</th><th>Used by</th><th>Notes</th></tr>
+  <tr><td class="mono">None</td><td>&mdash;</td><td class="mono">CBEXPORT, CBIMPORT</td><td>Neither program contains <code>EXEC SQL</code>. All data access is VSAM KSDS / QSAM sequential via <code>SELECT ... ASSIGN</code> (<code>app/cbl/CBEXPORT.cbl:34-69</code>, <code>app/cbl/CBIMPORT.cbl:36-71</code>).</td></tr>
+</table>
+<h3>4.2 VSAM files &amp; datasets</h3>
+<table>
+  <colgroup><col style="width:24%"><col style="width:12%"><col style="width:9%"><col style="width:15%"><col style="width:40%"></colgroup>
+  <tr><th>Dataset</th><th>Type</th><th>Access</th><th>Used by</th><th>Notes</th></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS</td><td>KSDS (500)</td><td>R</td><td class="mono">CBEXPORT (CUSTFILE)</td><td>WPB personal customers. <code>DISP=SHR</code> (<code>app/jcl/CBEXPORT.jcl:49-50</code>). CICS file <code>CUSTDAT</code> (<code>app/csd/CARDDEMO.CSD:50-52</code>), <strong>not</strong> closed by <code>CLOSEFIL</code> (<code>app/jcl/CLOSEFIL.jcl:26-30</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS</td><td>KSDS (300)</td><td>R</td><td class="mono">CBEXPORT (ACCTFILE)</td><td>Credit card accounts (GBP limits, balances, cycle totals). <code>DISP=SHR</code> (<code>app/jcl/CBEXPORT.jcl:51-52</code>). CICS file <code>ACCTDAT</code> (<code>app/csd/CARDDEMO.CSD:1-2</code>); closed by <code>CLOSEFIL</code> (<code>app/jcl/CLOSEFIL.jcl:28</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS</td><td>KSDS (50)</td><td>R</td><td class="mono">CBEXPORT (XREFFILE)</td><td>Card-to-account-to-customer links. <code>DISP=SHR</code> (<code>app/jcl/CBEXPORT.jcl:53-54</code>). CICS file <code>CCXREF</code> (<code>app/csd/CARDDEMO.CSD:37-39</code>); closed by <code>CLOSEFIL</code> (<code>app/jcl/CLOSEFIL.jcl:27</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS</td><td>KSDS (350)</td><td>R</td><td class="mono">CBEXPORT (TRANSACT)</td><td>Card transactions (purchases, cash advances, payments, fees, interest). <code>DISP=SHR</code> (<code>app/jcl/CBEXPORT.jcl:55-56</code>). CICS file <code>TRANSACT</code> (<code>app/csd/CARDDEMO.CSD:76-77</code>); closed by <code>CLOSEFIL</code> (<code>app/jcl/CLOSEFIL.jcl:26</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS</td><td>KSDS (150)</td><td>R</td><td class="mono">CBEXPORT (CARDFILE)</td><td>Card plastics / PAN records. <code>DISP=SHR</code> (<code>app/jcl/CBEXPORT.jcl:57-58</code>). CICS file <code>CARDDAT</code> (<code>app/csd/CARDDEMO.CSD:25-26</code>), <strong>not</strong> closed by <code>CLOSEFIL</code>.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.EXPORT.DATA</td><td>KSDS, <code>KEYS(4 28)</code>, 500/500</td><td>W (CBEXPORT) / R (CBIMPORT)</td><td class="mono">CBEXPORT, CBIMPORT (EXPFILE)</td><td>Deleted and redefined on every run (<code>app/jcl/CBEXPORT.jcl:27-38</code>). Opened <code>OUTPUT</code> sequentially on <code>RECORD KEY IS EXPORT-SEQUENCE-NUM</code> (<code>app/cbl/CBEXPORT.cbl:65-69</code>, <code>:235</code>); read sequentially by <code>CBIMPORT</code> (<code>app/cbl/CBIMPORT.cbl:37-41</code>). Sample unload: <code>app/data/EBCDIC/AWS.M2.CARDDEMO.EXPORT.DATA.PS</code> (250,000 bytes = 500 records).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CUSTDATA.IMPORT</td><td>PS FB 500</td><td>W</td><td class="mono">CBIMPORT (CUSTOUT)</td><td><code>DISP=(NEW,CATLG,DELETE)</code>, <code>SPACE=(TRK,(50,25),RLSE)</code> (<code>app/jcl/CBIMPORT.jcl:33-37</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.ACCTDATA.IMPORT</td><td>PS FB 300</td><td>W</td><td class="mono">CBIMPORT (ACCTOUT)</td><td><code>DISP=(NEW,CATLG,DELETE)</code>, <code>SPACE=(TRK,(50,25),RLSE)</code> (<code>app/jcl/CBIMPORT.jcl:38-42</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CARDXREF.IMPORT</td><td>PS FB 50</td><td>W</td><td class="mono">CBIMPORT (XREFOUT)</td><td><code>DISP=(NEW,CATLG,DELETE)</code>, <code>SPACE=(TRK,(25,10),RLSE)</code> (<code>app/jcl/CBIMPORT.jcl:43-47</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.IMPORT</td><td>PS FB 350</td><td>W</td><td class="mono">CBIMPORT (TRNXOUT)</td><td><code>DISP=(NEW,CATLG,DELETE)</code>, <code>SPACE=(TRK,(100,50),RLSE)</code> (<code>app/jcl/CBIMPORT.jcl:48-52</code>).</td></tr>
+  <tr><td class="mono">(CARDOUT &mdash; no DSN)</td><td>PS FB 150 (program FD)</td><td>W</td><td class="mono">CBIMPORT (CARDOUT)</td><td>Declared and opened by <code>CBIMPORT</code> (<code>app/cbl/CBIMPORT.cbl:63-66</code>, <code>:101-104</code>, <code>:233-238</code>), but <code>app/jcl/CBIMPORT.jcl</code> omits the <code>CARDOUT</code> DD (Q-03).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.IMPORT.ERRORS</td><td>PS FB 132</td><td>W</td><td class="mono">CBIMPORT (ERROUT)</td><td><code>DISP=(NEW,CATLG,DELETE)</code>, <code>SPACE=(TRK,(10,5),RLSE)</code> (<code>app/jcl/CBIMPORT.jcl:56-60</code>). Layout <code>WS-ERROR-RECORD</code> (<code>app/cbl/CBIMPORT.cbl:152-160</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDEMO.FTP.TEST</td><td>Not defined in repo</td><td>R (FTP PUT)</td><td class="mono">FTPJCLS</td><td>Referenced in <code>PUT</code> card (<code>app/jcl/FTPJCL.JCL:40</code>). Note the single-D <code>CARDEMO</code> spelling; not the export DSN and not created by any JCL in <code>app/jcl</code>.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.LOADLIB</td><td>PDS(E)</td><td>R</td><td class="mono">CBEXPORT, CBIMPORT</td><td><code>STEPLIB</code> (<code>app/jcl/CBEXPORT.jcl:44-45</code>, <code>app/jcl/CBIMPORT.jcl:23-24</code>).</td></tr>
+</table>
+<h3>4.3 Shared utilities &amp; copybooks</h3>
+<table>
+  <colgroup><col style="width:26%"><col style="width:16%"><col style="width:58%"></colgroup>
+  <tr><th>Asset</th><th>Kind</th><th>Role</th></tr>
+  <tr><td class="mono">CVEXPORT</td><td>Copybook</td><td>500-byte export record: 40-byte common prefix plus five <code>REDEFINES</code> of the 460-byte data area (<code>app/cpy/CVEXPORT.cpy:9-100</code>). Copied into <strong>WORKING-STORAGE</strong> in both programs (<code>app/cbl/CBEXPORT.cbl:96</code>, <code>app/cbl/CBIMPORT.cbl:113</code>), not into the FD.</td></tr>
+  <tr><td class="mono">CVCUS01Y / CVACT01Y / CVACT03Y / CVTRA05Y / CVACT02Y</td><td>Copybooks</td><td>Master record layouts (500 / 300 / 50 / 350 / 150 bytes). Used as the FDs for <code>CBEXPORT</code> inputs (<code>app/cbl/CBEXPORT.cbl:74-87</code>) and <code>CBIMPORT</code> outputs (<code>app/cbl/CBIMPORT.cbl:81-104</code>).</td></tr>
+  <tr><td class="mono">CEE3ABD</td><td>LE callable service</td><td>Abend routine called on fatal I/O errors in both programs (<code>app/cbl/CBEXPORT.cbl:576-579</code>, <code>app/cbl/CBIMPORT.cbl:481-484</code>).</td></tr>
+  <tr><td class="mono">IDCAMS</td><td>Utility</td><td>Deletes and defines the export KSDS cluster (<code>app/jcl/CBEXPORT.jcl:24-38</code>).</td></tr>
+  <tr><td class="mono">FTP</td><td>z/OS Communications Server client</td><td>Stand-alone transfer sample (<code>app/jcl/FTPJCL.JCL:30</code>).</td></tr>
+</table>
+<h3>4.4 Other applications &amp; external events</h3>
+<table>
+  <colgroup><col style="width:20%"><col style="width:12%"><col style="width:16%"><col style="width:52%"></colgroup>
+  <tr><th>Dependency</th><th>Direction</th><th>Mechanism</th><th>Notes</th></tr>
+  <tr><td>CICS region CICSAWSA (online WPB card servicing)</td><td>Upstream</td><td>Shared VSAM clusters, <code>DISP=SHR</code></td><td>All five masters are CICS files in group <code>CARDDEMO</code> (<code>app/csd/CARDDEMO.CSD:1, 25, 37, 50, 76</code>). <code>CLOSEFIL</code>/<code>OPENFIL</code> run <code>PGM=SDSF</code> issuing <code>CEMT SET FIL(...) CLO/OPE</code> on <code>CICSAWSA</code> for <code>TRANSACT</code>, <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code> and <code>USRSEC</code> only (<code>app/jcl/CLOSEFIL.jcl:22-30</code>); the README incorrectly states <code>IEFBR14</code> (<code>README.md:313, 318</code>). This chain does not invoke them (Q-07).</td></tr>
+  <tr><td>Receiving card platform or external transfer host (site-specific)</td><td>Downstream</td><td>FTP <code>PUT</code>, ASCII mode, folder <code>/ftpfolder</code></td><td>Host, user ID and password are in-stream SYSIN cards labelled "SUBJECT TO CHANGE FOR SITE" (<code>app/jcl/FTPJCL.JCL:23-25</code>, <code>:33-35</code>). If the receiving host is outsourced, cloud-hosted or outside the HSBC UK ring-fenced bank perimeter, PRA SS2/21 and UK GDPR transfer controls apply (Q-13, Q-14).</td></tr>
+  <tr><td>Estate load jobs / target <code>DATALOAD</code> (S-18)</td><td>Downstream</td><td>Sequential files in copybook layouts</td><td><code>CBIMPORT</code> outputs match the <code>app/data</code> unload layouts, but no JCL step hands them on. In the target Spring Boot estate, loading belongs to Spring Batch job <code>DATALOAD</code> (<code>migration/carddemo/backend/src/main/java/com/carddemo/batch/dataload/DataLoadJobConfiguration.java:92</code>).</td></tr>
+  <tr><td>Schedulers (CA-7 / Control-M)</td><td>&mdash;</td><td>None</td><td>No scheduler entry for this chain. CA-7 and Control-M also disagree on the overnight daily chain sharing these masters (Q-02).</td></tr>
+</table>
+
+<h2 id="requirements">5. Functional requirements</h2>
+<table>
+  <colgroup><col style="width:7%"><col style="width:34%"><col style="width:24%"><col style="width:35%"></colgroup>
+  <tr><th>ID</th><th>Requirement</th><th>Source</th><th>Acceptance criteria</th></tr>
+  <tr><td class="id">FR-01</td><td>Every export run starts from an empty export file. The cluster is deleted (<code>PURGE</code>) and redefined before <code>CBEXPORT</code> runs; a missing cluster on first run is not an error (<code>SET MAXCC = 0</code>).</td><td class="mono">app/jcl/CBEXPORT.jcl:24-38</td><td>Running <code>CBEXPORT</code> twice produces an export file containing only the second run's records. A first run on a clean estate completes <code>STEP01</code> with RC 0.</td></tr>
+  <tr><td class="id">FR-02</td><td><code>CBEXPORT</code> opens the five masters <code>INPUT</code> and the export file <code>OUTPUT</code>. Any OPEN status other than <code>00</code> displays <code>ERROR: Cannot open &lt;FD&gt;, Status: nn</code> and abends.</td><td class="mono">CBEXPORT / 1100-OPEN-FILES (app/cbl/CBEXPORT.cbl:198-240)</td><td>With <code>CUSTFILE</code> absent, SYSOUT shows <code>ERROR: Cannot open CUSTOMER-INPUT, Status: 35</code> followed by <code>CBEXPORT: ABENDING PROGRAM</code>, and zero export records are written.</td></tr>
+  <tr><td class="id">FR-03</td><td>Export order is fixed: all WPB customers, then credit card accounts, card cross-references, card transactions and card plastics. Each KSDS is read <code>ACCESS MODE IS SEQUENTIAL</code> (ascending key) and every record is exported without filtering.</td><td class="mono">CBEXPORT / 0000-MAIN-PROCESSING (app/cbl/CBEXPORT.cbl:151-157, 35-63, 249-252)</td><td>Type bytes form five contiguous blocks in order C, A, X, T, D. Each block's count equals its source master's record count, with ascending keys within each block.</td></tr>
+  <tr><td class="id">FR-04</td><td>Record-type codes in byte 0: <code>C</code> customer (<code>CUSTDAT</code>), <code>A</code> credit card account (<code>ACCTDAT</code>), <code>X</code> card cross-reference (<code>CCXREF</code>), <code>T</code> card transaction (<code>TRANSACT</code>), <code>D</code> card plastic (<code>CARDDAT</code>).</td><td class="mono">app/cbl/CBEXPORT.cbl:274, 343, 407, 462, 527</td><td>Byte 0 of every written record is one of C, A, X, T or D and matches its source master.</td></tr>
+  <tr><td class="id">FR-05</td><td>One run timestamp is captured at start via <code>ACCEPT ... FROM DATE YYYYMMDD</code> / <code>FROM TIME</code> and formatted as <code>YYYY-MM-DD HH:MM:SS.00</code> (22 characters with literal <code>.00</code>) into the 26-byte <code>EXPORT-TIMESTAMP</code> of every record.</td><td class="mono">CBEXPORT / 1050-GENERATE-TIMESTAMP (app/cbl/CBEXPORT.cbl:172-195)</td><td>All records in a single run carry the identical value in bytes 1&ndash;26, ending with <code>.00</code> followed by four trailing spaces.</td></tr>
+  <tr><td class="id">FR-06</td><td>A single global sequence counter starting at 1 increments once per written record across all five entity groups and is stored as a 4-byte binary <code>PIC 9(9) COMP</code> at offset 27.</td><td class="mono">app/cbl/CBEXPORT.cbl:123, 276-277; app/cpy/CVEXPORT.cpy:16</td><td>Sequence numbers run 1..N with no gaps or duplicates, where N equals <code>Total Records Exported</code>.</td></tr>
+  <tr><td class="id">FR-07</td><td>Branch ID and region code are hard-coded literals <code>'0001'</code> and <code>'NORTH'</code> on every record. No branch or portfolio parameter is accepted.</td><td class="mono">app/cbl/CBEXPORT.cbl:278-279, 347-348, 411-412, 466-467, 531-532</td><td>Bytes 31&ndash;34 equal <code>0001</code> and bytes 35&ndash;39 equal <code>NORTH</code> on every record regardless of input.</td></tr>
+  <tr><td class="id">FR-08</td><td>Each export record is <code>INITIALIZE</code>d before mapping, then source fields are moved one-to-one into that entity's <code>REDEFINES</code>, converting numeric fields to the <code>COMP</code> and <code>COMP-3</code> formats defined in <code>CVEXPORT</code>.</td><td class="mono">CBEXPORT / 2200, 3200, 4200, 5200, 5700 (app/cbl/CBEXPORT.cbl:271-299, 340-362, 404-417, 459-482, 524-540)</td><td>Decoding an export record against <code>CVEXPORT</code> reproduces every source field, including negative/zero GBP balances, credit score, CVV and 26-character timestamps; unused bytes are spaces or zeros from <code>INITIALIZE</code>.</td></tr>
+  <tr><td class="id">FR-09</td><td>Any READ status other than <code>00</code>/<code>10</code>, or WRITE status other than <code>00</code>, displays <code>ERROR: Reading &lt;FD&gt;, Status: nn</code> or <code>ERROR: Writing export record, Status: nn</code> and abends.</td><td class="mono">app/cbl/CBEXPORT.cbl:258-266, 301-307 (repeated per entity)</td><td>A simulated write failure (for example, dataset full) terminates the step with the error message and abend line, without printing end-of-run statistics.</td></tr>
+  <tr><td class="id">FR-10</td><td><code>CBEXPORT</code> prints fixed progress lines followed by five per-entity counts and a total, each as a 9-digit zero-padded integer. The total equals the sum of the five entity counts.</td><td class="mono">CBEXPORT / 6000-FINALIZE (app/cbl/CBEXPORT.cbl:563-573)</td><td><code>CBEXPORT: Total Records Exported: nnnnnnnnn</code> matches the physical record count of <code>EXPFILE</code> and the sum of the five per-entity totals.</td></tr>
+  <tr><td class="id">FR-11</td><td><code>CBIMPORT</code> opens <code>EXPFILE</code> as <code>INPUT</code> and six sequential files as <code>OUTPUT</code> (customer, account, xref, transaction, card, error). Any OPEN failure displays <code>ERROR: Cannot open &lt;FD&gt;, Status: nn</code> and abends.</td><td class="mono">CBIMPORT / 1100-OPEN-FILES (app/cbl/CBIMPORT.cbl:196-245)</td><td>A missing export file logs <code>ERROR: Cannot open EXPORT-INPUT, Status: 35</code> and <code>CBIMPORT: ABENDING PROGRAM</code>. A valid run creates outputs with LRECL 500, 300, 50, 350, 150 and 132.</td></tr>
+  <tr><td class="id">FR-12</td><td>Dispatch is on <code>EXPORT-REC-TYPE</code> only. C, A, X, T and D records are mapped one-to-one back into <code>CVCUS01Y</code>, <code>CVACT01Y</code>, <code>CVACT03Y</code>, <code>CVTRA05Y</code> and <code>CVACT02Y</code> and written in input order. GBP balances (<code>ACCT-CURR-BAL</code>), limits (<code>ACCT-CREDIT-LIMIT</code>), disclosure groups (<code>ACCT-GROUP-ID</code>) and transaction amounts (<code>TRAN-AMT</code>) survive unchanged.</td><td class="mono">CBIMPORT / 2200-PROCESS-RECORD-BY-TYPE (app/cbl/CBIMPORT.cbl:272-285, 288-422)</td><td>A full export-then-import round trip reproduces every field value losslessly, and each output file matches the layout of the corresponding <code>app/data/ASCII</code> unload.</td></tr>
+  <tr><td class="id">FR-13</td><td><code>CBIMPORT</code> performs no checksum, de-duplication, sequence, timestamp, branch or referential check. <code>3000-VALIDATE-IMPORT</code> unconditionally displays <code>CBIMPORT: Import validation completed</code> and <code>CBIMPORT: No validation errors detected</code>.</td><td class="mono">CBIMPORT / 3000-VALIDATE-IMPORT (app/cbl/CBIMPORT.cbl:449-452)</td><td>An input file containing duplicate <code>CUST-ID</code> records writes both records to <code>CUSTOUT</code> and still prints both validation-success lines.</td></tr>
+  <tr><td class="id">FR-14</td><td>Any record whose type byte is not C, A, X, T or D increments <code>WS-UNKNOWN-RECORD-TYPE-COUNT</code> and writes one 132-byte error line: <code>FUNCTION CURRENT-DATE</code> (21 chars left-justified in 26) | type | 7-digit sequence (low-order 7 digits of <code>9(9)</code>) | <code>Unknown record type encountered</code>. Processing continues.</td><td class="mono">CBIMPORT / 2700-PROCESS-UNKNOWN-RECORD (app/cbl/CBIMPORT.cbl:425-434, 152-160)</td><td>An export file containing one type-<code>Z</code> record completes normally with <code>Errors Written: 000000001</code> and <code>Unknown Record Types: 000000001</code>, and <code>ERROUT</code> holds one formatted line.</td></tr>
+  <tr><td class="id">FR-15</td><td>A WRITE failure on any of the five data outputs abends. A WRITE failure on <code>ERROUT</code> only displays <code>ERROR: Writing error record, Status: nn</code>, still increments <code>WS-ERROR-RECORDS-WRITTEN</code>, and continues.</td><td class="mono">CBIMPORT / 2750-WRITE-ERROR (app/cbl/CBIMPORT.cbl:437-446); 312-318</td><td>Simulated <code>ERROUT</code> write failure: job completes and increments error count. Simulated <code>CUSTOUT</code> write failure: job abends via <code>CEE3ABD</code>.</td></tr>
+  <tr><td class="id">FR-16</td><td><code>WS-TOTAL-RECORDS-READ</code> counts every record read (including unknown types); per-entity counters count records written. All eight counters print as 9-digit zero-padded numbers.</td><td class="mono">app/cbl/CBIMPORT.cbl:140-147, 253, 465-478</td><td><code>Total Records Read</code> equals the sum of the five <code>Imported</code> counts plus <code>Unknown Record Types</code>.</td></tr>
+  <tr><td class="id">FR-17</td><td>Fatal errors display <code>&lt;PGM&gt;: ABENDING PROGRAM</code> then <code>CALL 'CEE3ABD'</code>. Normal completion is <code>GOBACK</code>. Neither program reads <code>PARM</code> or <code>SYSIN</code>.</td><td class="mono">CBEXPORT / 9999-ABEND-PROGRAM (app/cbl/CBEXPORT.cbl:576-579); CBIMPORT / 9999-ABEND-PROGRAM (app/cbl/CBIMPORT.cbl:481-484)</td><td>Normal run: all steps return RC 0. Fatal error: step abends and both SYSOUT lines are present.</td></tr>
+  <tr><td class="id">FR-18</td><td>The card plastic output is required. <code>CBIMPORT</code> writes one 150-byte <code>CVACT02Y</code> record per <code>D</code> record even though <code>CBIMPORT.jcl</code> omits <code>CARDOUT</code>; the COBOL program is authoritative.</td><td class="mono">CBIMPORT / 2650-PROCESS-CARD-RECORD (app/cbl/CBIMPORT.cbl:402-422, 63-66)</td><td>Importing an export file with 50 <code>D</code> records produces a <code>CARDOUT</code> file of 50 &times; 150 = 7,500 bytes.</td></tr>
+  <tr><td class="id">FR-19</td><td>Neither program modifies CardDemo master data. <code>CBEXPORT</code> opens masters read-only and <code>CBIMPORT</code> writes only new sequential datasets.</td><td class="mono">app/cbl/CBEXPORT.cbl:200-233; app/cbl/CBIMPORT.cbl:43-71</td><td>Master record counts and byte contents are unchanged before and after a full export/import cycle.</td></tr>
+  <tr><td class="id">FR-20</td><td>File transport is external configuration, not program logic: host, credentials, directory and transfer mode live outside both programs. Because <code>CVEXPORT</code> contains binary (<code>COMP</code>) and packed (<code>COMP-3</code>) fields, transfer must be byte-for-byte binary over an encrypted channel.</td><td class="mono">app/jcl/FTPJCL.JCL:30-41; app/cpy/CVEXPORT.cpy:16, 25, 41</td><td>The received file matches the source file's exact byte length and cryptographic digest, and no credential exists in program code.</td></tr>
+</table>
+
+<h2 id="restart">6. Restart, recovery &amp; error handling</h2>
+<h3>6.1 Return-code conventions</h3>
+<table>
+  <colgroup><col style="width:20%"><col style="width:45%"><col style="width:35%"></colgroup>
+  <tr><th>RC</th><th>Meaning</th><th>Downstream effect</th></tr>
+  <tr><td class="mono">0000 (CBEXPORT STEP01)</td><td>IDCAMS <code>DELETE</code>/<code>DEFINE</code> succeeded, or <code>DELETE</code> failed on a first run and <code>SET MAXCC = 0</code> cleared it (<code>app/jcl/CBEXPORT.jcl:27-28</code>).</td><td><code>STEP02</code> runs. Because <code>STEP02</code> has no <code>COND=</code>, it also runs if <code>DEFINE</code> fails, then abends on <code>EXPFILE</code> OPEN (<code>app/cbl/CBEXPORT.cbl:235-240</code>).</td></tr>
+  <tr><td class="mono">0000 (CBEXPORT STEP02, CBIMPORT STEP01)</td><td>Program reached <code>GOBACK</code> after printing SYSOUT statistics. Neither program sets <code>RETURN-CODE</code>, so unknown record types do not raise a non-zero RC (<code>app/cbl/CBIMPORT.cbl:425-434</code>).</td><td>Cards Operations colleague may proceed with transfer or <code>CBIMPORT</code> after checking <code>Unknown Record Types</code> in SYSOUT.</td></tr>
+  <tr><td class="mono">Abend (no RC)</td><td>Any OPEN, READ or data-output WRITE failure invokes <code>CALL 'CEE3ABD'</code> with no argument list, so the user abend code is not determinable from source.</td><td>Job terminates abnormally; hold downstream steps. In the target Spring Boot estate, failed jobs exit with code 12 (<code>EXIT_CODE_FAILED</code>, <code>migration/carddemo/backend/src/main/java/com/carddemo/batch/BatchJobLauncher.java:46</code>).</td></tr>
+  <tr><td class="mono">FTP step RC</td><td>Set by the z/OS FTP client; <code>FTPJCL.JCL</code> does not test it (<code>app/jcl/FTPJCL.JCL:30-41</code>).</td><td>Colleague inspects SYSOUT and resubmits if required.</td></tr>
+</table>
+<h3>6.2 Abends</h3>
+<table>
+  <colgroup><col style="width:18%"><col style="width:15%"><col style="width:39%"><col style="width:28%"></colgroup>
+  <tr><th>Abend</th><th>Job / Program</th><th>Meaning</th><th>Recovery</th></tr>
+  <tr><td class="mono">CEE3ABD after "Cannot open"</td><td class="mono">CBEXPORT / CBIMPORT</td><td>A DD is absent or dataset cannot be opened &mdash; including <code>CARD-OUTPUT</code> in <code>CBIMPORT</code> as shipped because <code>CARDOUT</code> is missing from JCL (<code>app/cbl/CBIMPORT.cbl:233-238</code>).</td><td>Correct the DD or dataset and rerun the full job (<code>CBEXPORT</code> from <code>STEP01</code>).</td></tr>
+  <tr><td class="mono">CEE3ABD after "Reading"</td><td class="mono">CBEXPORT / CBIMPORT</td><td>READ file status other than <code>00</code> or <code>10</code> (<code>app/cbl/CBEXPORT.cbl:262-266</code>, <code>app/cbl/CBIMPORT.cbl:263-267</code>).</td><td>Verify VSAM cluster integrity (<code>IDCAMS VERIFY</code>), then rerun from the beginning.</td></tr>
+  <tr><td class="mono">CEE3ABD after "Writing"</td><td class="mono">CBEXPORT / CBIMPORT</td><td>WRITE file status other than <code>00</code> on <code>EXPFILE</code> or a <code>CBIMPORT</code> data output (<code>app/cbl/CBEXPORT.cbl:303-307</code>, <code>app/cbl/CBIMPORT.cbl:314-318</code>). Not raised for <code>ERROUT</code> (<code>app/cbl/CBIMPORT.cbl:441-444</code>).</td><td>Increase space allocation (<code>CYLINDERS(10 5)</code> / <code>SPACE=(TRK,...)</code>), delete partial outputs and rerun.</td></tr>
+  <tr><td class="mono">JCL error (duplicate dataset)</td><td class="mono">CBIMPORT</td><td>Rerunning without deleting prior <code>DISP=(NEW,CATLG,DELETE)</code> outputs fails at JCL allocation; there is no cleanup step (<code>app/jcl/CBIMPORT.jcl:33-60</code>).</td><td>Delete <code>AWS.M2.CARDDEMO.*.IMPORT</code> and <code>IMPORT.ERRORS</code>, then resubmit (Q-11).</td></tr>
+</table>
+<h3>6.3 Restart / checkpoint semantics</h3>
+<p>Neither legacy COBOL program implements checkpoints, commit intervals or restart keys. Both are single-pass read-to-EOF programs that open outputs with <code>OPEN OUTPUT</code> (<code>app/cbl/CBEXPORT.cbl:235</code>, <code>app/cbl/CBIMPORT.cbl:205-245</code>), so recovery is always a cold rerun from the first step. For <code>CBEXPORT</code>, <code>STEP01</code> deletes and redefines the export cluster cleanly (<code>app/jcl/CBEXPORT.jcl:27-38</code>). For <code>CBIMPORT</code>, Cards Operations must delete all catalogued output datasets before resubmitting. No master backout is needed because neither job updates master data. A re-export generates a new run timestamp and resets the sequence counter to 1 (<code>app/cbl/CBEXPORT.cbl:123</code>, <code>:172-195</code>). In the target Spring Boot implementation, both Spring Batch jobs are chunk-oriented (chunk size 100) and restartable via the <code>JobRepository</code>, with file writers storing their committed byte offset in the <code>ExecutionContext</code> and truncating back to it on reopen (<code>docs/migration/streams/DataExportImport/DataExportImport_migration_plan.md</code> &sect;1).</p>
+
+<h2 id="nfr">7. Non-functional requirements</h2>
+<table>
+  <colgroup><col style="width:9%"><col style="width:20%"><col style="width:71%"></colgroup>
+  <tr><th>ID</th><th>Category</th><th>Requirement</th></tr>
+  <tr><td class="id">NFR-01</td><td>Volume</td><td>Sample estate: 500 export records (50 C, 50 A, 50 X, 300 T, 50 D) = 250,000 bytes (<code>app/data/EBCDIC/AWS.M2.CARDDEMO.EXPORT.DATA.PS</code>, decoded in cp037). Production HSBC UK WPB credit card volumes are not defined in repo.</td></tr>
+  <tr><td class="id">NFR-02</td><td>Capacity</td><td>Export cluster: <code>CYLINDERS(10 5)</code>, <code>FREESPACE(10 10)</code> (<code>app/jcl/CBEXPORT.jcl:34-35</code>). Import outputs use <code>SPACE=(TRK,...)</code> with <code>RLSE</code>: (50,25), (50,25), (25,10), (100,50) and errors (10,5) (<code>app/jcl/CBIMPORT.jcl:36, 41, 46, 51, 59</code>).</td></tr>
+  <tr><td class="id">NFR-03</td><td>Window &amp; operational resilience (PRA SS1/21, FCA PS21/3)</td><td>No run window or <code>TIME=</code> is defined on <code>CBEXPORT</code>/<code>CBIMPORT</code>; <code>FTPJCLS</code> carries <code>REGION=0M,TIME=1440</code> (<code>app/jcl/FTPJCL.JCL:1-2</code>) and <code>REGION=2048K</code> (<code>:30</code>). Any migration extract or cut-over window must avoid overlapping overnight daily posting/backup (Q-02, Q-07) and remain within HSBC UK's important business service impact tolerances for credit card servicing (Operational Resilience).</td></tr>
+  <tr><td class="id">NFR-04</td><td>Throughput</td><td>Single-threaded sequential pass per file with one WRITE per record (<code>app/cbl/CBEXPORT.cbl:151-157</code>). Counters are <code>PIC 9(9)</code>, capping each entity group at 999,999,999 records (<code>app/cbl/CBEXPORT.cbl:139-144</code>).</td></tr>
+  <tr><td class="id">NFR-05</td><td>Format portability</td><td><code>CVEXPORT</code> embeds binary (<code>COMP</code>) and packed-decimal (<code>COMP-3</code>) fields (<code>app/cpy/CVEXPORT.cpy:16, 25, 41, 50, 52, 57, 71, 72, 87, 95, 96</code>), so any file transfer must be binary. <code>FTPJCL</code>'s <code>ASCII</code> mode (<code>app/jcl/FTPJCL.JCL:36</code>) would corrupt GBP balances, limits and binary keys.</td></tr>
+  <tr><td class="id">NFR-06</td><td>Observability &amp; auditability (FCA SYSC)</td><td>Progress and reconciliation counts are written to <code>SYSOUT</code> via <code>DISPLAY</code> (<code>app/jcl/CBEXPORT.jcl:67</code>, <code>app/jcl/CBIMPORT.jcl:64</code>). The target must reproduce these lines verbatim (<code>ExportStatistics</code>, <code>ImportStatistics</code>, <code>ExportImportSysout</code>) and retain run logs under FCA SYSC record-keeping rules.</td></tr>
+  <tr><td class="id">NFR-07</td><td>Snapshot consistency</td><td><code>CBEXPORT</code> reads masters with <code>DISP=SHR</code> outside any <code>CLOSEFIL</code>/<code>OPENFIL</code> window, so concurrent online updates in CICS region <code>CICSAWSA</code> can yield a non-point-in-time snapshot across the five masters (Q-07).</td></tr>
+  <tr><td class="id">NFR-08</td><td>Data integrity &amp; customer outcomes (FCA Consumer Duty PRIN 2A, CONC, CCA 1974 s.78, PSR 2017)</td><td>GBP account balances (<code>ACCT-CURR-BAL</code>), credit/cash limits, disclosure groups (<code>ACCT-GROUP-ID</code>) and transaction history (<code>TRAN-AMT</code>, <code>TRAN-TYPE-CD</code>, <code>TRAN-CAT-CD</code>, timestamps) must survive export/import losslessly (FR-12) so post-migration CCA 1974 s.78 periodic statements, CONC 6.7 persistent-debt checks and PSR 2017 payment records remain accurate. Because the legacy chain provides only record counts and a stub validation step (FR-13), Cards Finance &amp; Regulatory Reporting must define GBP balance and hash-total reconciliation controls before any production cut-over (Q-10).</td></tr>
+  <tr><td class="id">NFR-09</td><td>Retention &amp; secure disposal (UK GDPR Art. 5(1)(e), FCA SYSC)</td><td><code>CBEXPORT</code> overwrites <code>AWS.M2.CARDDEMO.EXPORT.DATA</code> on each run (<code>app/jcl/CBEXPORT.jcl:27-38</code>) with no GDG archive. Retention of migration reconciliation evidence and prompt secure deletion of staging files containing PAN and customer PII must follow HSBC UK retention policy and Data Privacy Office guidance (Q-14).</td></tr>
+</table>
+
+<h2 id="interfaces">8. Interfaces &amp; data layouts</h2>
+<table>
+  <colgroup><col style="width:24%"><col style="width:28%"><col style="width:22%"><col style="width:26%"></colgroup>
+  <tr><th>Interface</th><th>Layout (copybook)</th><th>Producer</th><th>Consumer</th></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.EXPORT.DATA (EXPFILE)</td><td class="mono">CVEXPORT, 500 bytes (app/cpy/CVEXPORT.cpy:9-100)</td><td>CBEXPORT (<code>app/cbl/CBEXPORT.cbl:301</code>)</td><td>CBIMPORT (<code>app/cbl/CBIMPORT.cbl:261</code>); receiving platform after transfer</td></tr>
+  <tr><td class="mono">CUSTFILE &rarr; CUSTOUT</td><td class="mono">CVCUS01Y, 500 bytes</td><td>Master / CBIMPORT (<code>app/cbl/CBIMPORT.cbl:312</code>)</td><td>CBEXPORT (<code>app/cbl/CBEXPORT.cbl:260</code>) / downstream load</td></tr>
+  <tr><td class="mono">ACCTFILE &rarr; ACCTOUT</td><td class="mono">CVACT01Y, 300 bytes</td><td>Master / CBIMPORT (<code>app/cbl/CBIMPORT.cbl:341</code>)</td><td>CBEXPORT (<code>app/cbl/CBEXPORT.cbl:329</code>) / downstream load</td></tr>
+  <tr><td class="mono">XREFFILE &rarr; XREFOUT</td><td class="mono">CVACT03Y, 50 bytes</td><td>Master / CBIMPORT (<code>app/cbl/CBIMPORT.cbl:361</code>)</td><td>CBEXPORT (<code>app/cbl/CBEXPORT.cbl:393</code>) / downstream load</td></tr>
+  <tr><td class="mono">TRANSACT &rarr; TRNXOUT</td><td class="mono">CVTRA05Y, 350 bytes</td><td>Master / CBIMPORT (<code>app/cbl/CBIMPORT.cbl:391</code>)</td><td>CBEXPORT (<code>app/cbl/CBEXPORT.cbl:448</code>) / downstream load</td></tr>
+  <tr><td class="mono">CARDFILE &rarr; CARDOUT</td><td class="mono">CVACT02Y, 150 bytes</td><td>Master / CBIMPORT (<code>app/cbl/CBIMPORT.cbl:414</code>)</td><td>CBEXPORT (<code>app/cbl/CBEXPORT.cbl:513</code>) / downstream load</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.IMPORT.ERRORS (ERROUT)</td><td class="mono">WS-ERROR-RECORD (app/cbl/CBIMPORT.cbl:152-160): 130 named bytes written to a 132-byte record</td><td>CBIMPORT (<code>app/cbl/CBIMPORT.cbl:439</code>)</td><td>Cards Operations / data-quality review</td></tr>
+  <tr><td class="mono">FTP SYSIN control cards</td><td class="mono">In-stream (app/jcl/FTPJCL.JCL:32-41)</td><td>Site configuration (stand-alone)</td><td>z/OS FTP client</td></tr>
+  <tr><td class="mono">PARM / SYSIN</td><td class="mono">None</td><td>&mdash;</td><td><code>CBEXPORT</code> and <code>CBIMPORT</code> accept no parameters (<code>app/jcl/CBEXPORT.jcl:43</code>, <code>app/jcl/CBIMPORT.jcl:22</code>).</td></tr>
+</table>
+<h3>8.1 Export record layout (CVEXPORT, 0-based offsets)</h3>
+<table>
+  <colgroup><col style="width:7%"><col style="width:6%"><col style="width:23%"><col style="width:46%"><col style="width:18%"></colgroup>
+  <tr><th>Offset</th><th>Len</th><th>Field</th><th>PIC / storage</th><th>Source</th></tr>
+  <tr><td>0</td><td>1</td><td class="mono">EXPORT-REC-TYPE</td><td><code>X(1)</code>: C / A / X / T / D</td><td class="mono">app/cpy/CVEXPORT.cpy:10</td></tr>
+  <tr><td>1</td><td>26</td><td class="mono">EXPORT-TIMESTAMP</td><td><code>X(26)</code>, redefined as date <code>X(10)</code>, separator <code>X(1)</code>, time <code>X(15)</code></td><td class="mono">app/cpy/CVEXPORT.cpy:11-15</td></tr>
+  <tr><td>27</td><td>4</td><td class="mono">EXPORT-SEQUENCE-NUM</td><td><code>9(9) COMP</code>, big-endian binary. IDCAMS defines key at offset 28 (Q-04).</td><td class="mono">app/cpy/CVEXPORT.cpy:16</td></tr>
+  <tr><td>31</td><td>4</td><td class="mono">EXPORT-BRANCH-ID</td><td><code>X(4)</code> = <code>0001</code></td><td class="mono">app/cpy/CVEXPORT.cpy:17</td></tr>
+  <tr><td>35</td><td>5</td><td class="mono">EXPORT-REGION-CODE</td><td><code>X(5)</code> = <code>NORTH</code></td><td class="mono">app/cpy/CVEXPORT.cpy:18</td></tr>
+  <tr><td>40</td><td>460</td><td class="mono">C: EXPORT-CUSTOMER-DATA (WPB customer)</td><td><code>CUST-ID</code> <code>9(9) COMP</code>; names 3&times;<code>X(25)</code>; address 3&times;<code>X(50)</code>; state <code>X(2)</code>; country <code>X(3)</code>; postcode/ZIP <code>X(10)</code>; phone 2&times;<code>X(15)</code>; SSN <code>9(9)</code>; government ID <code>X(20)</code>; DOB <code>X(10)</code>; EFT account <code>X(10)</code>; primary holder <code>X(1)</code>; credit score (FICO) <code>9(3) COMP-3</code>; FILLER <code>X(134)</code></td><td class="mono">app/cpy/CVEXPORT.cpy:24-42</td></tr>
+  <tr><td>40</td><td>460</td><td class="mono">A: EXPORT-ACCOUNT-DATA (card account)</td><td><code>ACCT-ID</code> <code>9(11)</code>; status <code>X(1)</code>; current balance (GBP) <code>S9(10)V99 COMP-3</code>; credit limit <code>S9(10)V99</code>; cash limit <code>S9(10)V99 COMP-3</code>; open/expiry/reissue 3&times;<code>X(10)</code>; cycle credit <code>S9(10)V99</code>; cycle debit <code>S9(10)V99 COMP</code>; postcode/ZIP <code>X(10)</code>; disclosure group <code>X(10)</code>; FILLER <code>X(352)</code></td><td class="mono">app/cpy/CVEXPORT.cpy:47-60</td></tr>
+  <tr><td>40</td><td>460</td><td class="mono">T: EXPORT-TRANSACTION-DATA (card transaction)</td><td><code>TRAN-ID</code> <code>X(16)</code>; type <code>X(2)</code>; category <code>9(4)</code>; source <code>X(10)</code>; description <code>X(100)</code>; amount (GBP) <code>S9(9)V99 COMP-3</code>; merchant ID <code>9(9) COMP</code>; merchant name/city <code>X(50)</code>; postcode/ZIP <code>X(10)</code>; PAN <code>X(16)</code>; orig/proc timestamps 2&times;<code>X(26)</code>; FILLER <code>X(140)</code></td><td class="mono">app/cpy/CVEXPORT.cpy:65-79</td></tr>
+  <tr><td>40</td><td>460</td><td class="mono">X: EXPORT-CARD-XREF-DATA (card link)</td><td>PAN <code>X(16)</code>; <code>CUST-ID</code> <code>9(9)</code>; <code>ACCT-ID</code> <code>9(11) COMP</code>; FILLER <code>X(427)</code></td><td class="mono">app/cpy/CVEXPORT.cpy:84-88</td></tr>
+  <tr><td>40</td><td>460</td><td class="mono">D: EXPORT-CARD-DATA (card plastic)</td><td>PAN <code>X(16)</code>; <code>ACCT-ID</code> <code>9(11) COMP</code>; CVV <code>9(3) COMP</code>; embossed name <code>X(50)</code>; expiry <code>X(10)</code>; status <code>X(1)</code>; FILLER <code>X(373)</code></td><td class="mono">app/cpy/CVEXPORT.cpy:93-100</td></tr>
+</table>
+
+<h2 id="security">9. Security &amp; access</h2>
+<table>
+  <colgroup><col style="width:22%"><col style="width:78%"></colgroup>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Job owner / RACF identity</td><td>Not defined in repo. JOB cards specify only <code>NOTIFY=&amp;SYSUID</code> with no <code>USER=</code> (<code>app/jcl/CBEXPORT.jcl:1-2</code>, <code>app/jcl/CBIMPORT.jcl:1-2</code>, <code>app/jcl/FTPJCL.JCL:1-2</code>), and there is no scheduler RUN_AS. Proposed: owned by WPB Cards Technology &ndash; Batch Services, executed by Cards Operations under a dedicated RACF batch ID with least-privilege dataset profiles approved by Cybersecurity &ndash; Identity &amp; Access Management (RACF) (assumption Q-12).</td></tr>
+  <tr><td>Sensitive data handled</td><td>Full WPB personal customer PII and payment-card data in clear text across the whole estate (not one branch, FR-03, FR-07). Customer PII: full name, addresses, phone numbers, government-issued ID, national/SSN identifier, date of birth, EFT account ID and credit score (<code>app/cpy/CVEXPORT.cpy:25-41</code>). Cardholder data: full 16-digit PAN in T, X and D records (<code>app/cpy/CVEXPORT.cpy:76, 85, 94</code>) and CVV security code (<code>app/cpy/CVEXPORT.cpy:96</code>). Financial data: GBP balances, credit limits and transaction history (<code>app/cpy/CVEXPORT.cpy:47-60, 65-79</code>).</td></tr>
+  <tr><td>Transfer credentials</td><td><code>FTPJCL.JCL</code> embeds the host IP (<code>172.31.21.124</code>), user ID (<code>carddemousr</code>) and clear-text password (<code>ftpdemo1</code>) in-stream, using unencrypted FTP in <code>ASCII</code> mode (<code>app/jcl/FTPJCL.JCL:30, 33-36</code>). Neither the credentials nor plain FTP may be used in HSBC UK; the target Spring Boot implementation excludes both.</td></tr>
+  <tr><td>Regulatory obligations</td><td>Not defined in repo; the following UK obligations apply to a bulk extract and transfer of HSBC UK WPB credit card data.<br>
+    <strong>PCI DSS v4.0:</strong> Exporting full PAN places the file and staging storage squarely in cardholder-data scope. Storing CVV after authorisation is strictly prohibited (Req. 3.3.1 &mdash; <code>EXP-CARD-CVV-CD</code> in <code>CVEXPORT.cpy:96</code> must be remediated or masked before any live run, Q-14); PAN must be rendered unreadable at rest (Req. 3.5.1) and encrypted with strong cryptography in transit (Req. 4.2.1); hard-coded credentials in <code>FTPJCL.JCL</code> breach Req. 8.6.2.<br>
+    <strong>UK GDPR &amp; Data Protection Act 2018:</strong> A whole-estate extract requires a documented lawful basis, data-minimisation review (Art. 5(1)(c) &mdash; exporting all customers when only a subset is migrating conflicts with minimisation), appropriate technical security (Art. 32), a Data Protection Impact Assessment (Art. 35) approved by the Data Privacy Office, and UK international transfer safeguards (Art. 44&ndash;49) if any receiving host sits outside the UK.<br>
+    <strong>PRA SS2/21 &amp; ring-fencing:</strong> If the target environment or file transport uses a cloud provider, third-party processor or non-ring-fenced HSBC Group entity, PRA SS2/21 outsourcing/third-party risk governance and HSBC UK Bank plc ring-fencing controls apply (Q-13).<br>
+    <strong>PRA SS1/21 &amp; FCA PS21/3 (Operational resilience):</strong> Migration runs must be scheduled and rehearsed so credit card servicing stays within impact tolerances.<br>
+    <strong>FCA CONC, Consumer Duty (PRIN 2A), CCA 1974 s.78, PSR 2017 &amp; SYSC:</strong> Complete, lossless transfer of GBP balances, limits, disclosure groups and transaction history is required to avoid customer harm on statements, interest and persistent-debt monitoring, with reconciliation evidence retained under SYSC.<br>
+    <strong>SM&amp;CR:</strong> Execution of a whole-estate customer/PAN migration extract requires change approval and sign-off under the accountable Senior Manager's remit.</td></tr>
+</table>
+
+<h2 id="target">10. Target-state mapping</h2>
+<p>Unless given in full, target paths are relative to <code>migration/carddemo/backend/src/main/java/com/carddemo/batch/exportimport/</code> (main) and <code>migration/carddemo/backend/src/test/java/com/carddemo/batch/exportimport/</code> (tests). Design and parity docs: <code>docs/migration/streams/DataExportImport/DataExportImport_migration_plan.md</code>, <code>DataExportImport_analysis.md</code>, <code>DataExportImport_functional_requirement.md</code>, and <code>programs/CBEXPORT_functional_requirement.md</code> / <code>programs/CBIMPORT_functional_requirement.md</code>. Inventory: stream S-16 (<code>docs/migration/CardDemo_inventory.md:143</code>). On 2026-12-15 all 52 tests across 7 test classes passed with 0 failures on <code>devin/carddemo-integration</code> (<code>mvn -B test -Dtest='ExportImport*Test,ExportRecordCodecTest,ImportRecordCodecTest,ImportErrorRecordTest,MainframeFieldCodecTest'</code>).</p>
+<table>
+  <colgroup><col style="width:20%"><col style="width:13%"><col style="width:38%"><col style="width:29%"></colgroup>
+  <tr><th>Legacy asset</th><th>Disposition</th><th>Target component</th><th>Test evidence</th></tr>
+  <tr><td class="mono">app/jcl/CBEXPORT.jcl (job CBEXPORT)</td><td>Rewrite</td><td>Spring Batch job <code>"CBEXPORT"</code> (<code>ExportJobConfiguration.java:117</code>). <code>STEP01</code> replaces IDCAMS by truncating/recreating the export file and capturing the run timestamp (<code>:130-146</code>); <code>STEP02</code> runs the export pass (<code>:148-169</code>).</td><td><code>ExportImportJobIntegrationTest.rerunningCbexportReplacesTheFileRatherThanAppendingToIt</code> (line 108)</td></tr>
+  <tr><td class="mono">app/cbl/CBEXPORT.cbl</td><td>Rewrite</td><td><code>ExportSourceItemReader</code>, <code>ExportRecordCodec</code>, <code>ExportFileItemWriter</code>, <code>ExportStatistics</code>. Reads the five shared JPA tables in ascending legacy-key order.</td><td><code>cbexportWritesOneFiveHundredByteRecordPerMasterRecordInProgramOrder</code> (69), <code>everyExportedRecordCarriesTheRunStampAndItsOwnSequenceNumber</code> (90), <code>bothJobsLogTheCobolDisplayLines</code> (182), <code>ExportRecordCodecTest</code> (10 tests)</td></tr>
+  <tr><td class="mono">app/jcl/CBIMPORT.jcl (job CBIMPORT)</td><td>Rewrite</td><td>Spring Batch job <code>"CBIMPORT"</code> (<code>ImportJobConfiguration.java:72</code>), step <code>STEP01</code> (<code>:84-90</code>). Writes all six outputs, including the card file omitted from legacy JCL (<code>ImportTarget.java:20-25</code>).</td><td><code>cbimportSplitsTheExportFileIntoItsSixNormalisedFiles</code> (118), <code>cbimportAbendsWhenTheExportFileIsMissing</code> (201)</td></tr>
+  <tr><td class="mono">app/cbl/CBIMPORT.cbl</td><td>Rewrite</td><td><code>ExportFileItemReader</code>, <code>ImportRecordCodec</code>, <code>ImportOutputItemWriter</code>, <code>ImportErrorRecord</code>, <code>ImportStatistics</code>.</td><td><code>aCustomerSurvivesTheRoundTripUnchanged</code> (142), <code>anUnknownRecordTypeProducesAnErrorRecordAndDoesNotStopTheRun</code> (159), <code>ImportRecordCodecTest</code> (6), <code>ImportErrorRecordTest</code> (3), <code>ExportImportStatisticsTest</code> (2)</td></tr>
+  <tr><td class="mono">app/cpy/CVEXPORT.cpy (COMP / COMP-3 / DISPLAY)</td><td>Rewrite (byte-identical)</td><td><code>MainframeFieldCodec</code>, <code>MainframeTimestamps</code>.</td><td><code>MainframeFieldCodecTest</code> (18 tests), <code>ExportRecordCodecTest</code> (10)</td></tr>
+  <tr><td class="mono">CALL 'CEE3ABD' / abend convention</td><td>Rewrite</td><td><code>com.carddemo.common.batch.AbendService</code> and <code>ExportImportSysout</code>. Launcher exits with code 12 (<code>com/carddemo/batch/BatchJobLauncher.java:46</code>).</td><td><code>ExportImportSysoutTest</code> (5), <code>cbimportAbendsWhenTheExportFileIsMissing</code> (201)</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.EXPORT.DATA and *.IMPORT / IMPORT.ERRORS</td><td>Rewrite</td><td>Files under <code>carddemo.batch.export-import-dir</code> (default <code>./data/exportimport</code>; <code>migration/carddemo/backend/src/main/resources/application.yml:54</code>): <code>export.data</code> plus six <code>*.import.txt</code> / <code>import.errors.txt</code> files.</td><td><code>cbexportWritesOne...</code> (69), <code>cbimportSplits...</code> (118)</td></tr>
+  <tr><td class="mono">app/jcl/FTPJCL.JCL (job FTPJCLS)</td><td>Retire (transport deferred)</td><td>Not yet migrated. Registered as boundary B-12 (<code>.migration/04_boundary_register.md:24</code>; <code>docs/migration/CardDemo_inventory.md:301</code>): encrypted transport (SFTP / managed file transfer / encrypted object storage) is an open deployment decision (migration plan &sect;2). No component on <code>devin/carddemo-integration</code> performs network transfer.</td><td>None (not yet migrated)</td></tr>
+  <tr><td class="mono">CBIMPORT outputs &rarr; target database load</td><td>Rewrite (other stream)</td><td>Spring Batch job <code>DATALOAD</code> (S-18), <code>com/carddemo/batch/dataload/DataLoadJobConfiguration.java:92</code>, loads the normalised layouts. Not chained to <code>CBIMPORT</code>.</td><td>Owned by S-18</td></tr>
+  <tr><td class="mono">VSAM masters (CUSTDATA, ACCTDATA, CARDXREF, TRANSACT, CARDDATA)</td><td>Rewrite (shared)</td><td>Shared JPA tables created by Flyway (<code>migration/carddemo/backend/src/main/resources/db/migration/</code>). S-16 adds no Flyway migration and no React UI screen.</td><td>Owning streams (read-only here)</td></tr>
+</table>
+
+<h2 id="open">11. Assumptions, technical debt &amp; open questions</h2>
+<table>
+  <colgroup><col style="width:6%"><col style="width:12%"><col style="width:55%"><col style="width:18%"><col style="width:9%"></colgroup>
+  <tr><th>ID</th><th>Type</th><th>Description</th><th>Owner</th><th>Status</th></tr>
+  <tr><td class="id">Q-01</td><td>Assumption</td><td>The chain is manual: no CA-7 or Control-M definition names <code>CBEXPORT</code>, <code>CBIMPORT</code> or <code>FTPJCLS</code>, and the README run book omits them (<code>README.md:207-233</code>). Confirm whether an external production scheduler entry exists.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-02</td><td>Question</td><td>The two scheduler files disagree on the daily chain sharing these masters: CA-7 SCHID=030 is <code>CLOSEFIL &rarr; CBPAUP0J &rarr; POSTTRAN &rarr; WAITSTEP &rarr; OPENFIL</code> with no <code>TRANBKP</code> (<code>app/scheduler/CardDemo.ca7:43-124</code>), whereas Control-M <code>DAILY-TransactionBackup</code> is <code>CLOSEFIL &rarr; TRANBKP &rarr; WAITSTEP &rarr; OPENFIL</code> (<code>app/scheduler/CardDemo.controlm:3-24</code>). Confirm which is authoritative and how migration runs are isolated from it.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-03</td><td>Debt</td><td><code>CBIMPORT.jcl</code> omits the <code>CARDOUT</code> DD even though <code>CBIMPORT.cbl</code> SELECTs and OPENs <code>CARD-OUTPUT</code> (<code>app/cbl/CBIMPORT.cbl:63-66, 233-238</code>), causing the legacy job to abend at OPEN as shipped. The target writes <code>carddata.import.txt</code> following the COBOL program. Confirm the intended legacy DSN if z/OS runs are needed.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-04</td><td>Debt</td><td>IDCAMS <code>KEYS(4 28)</code> (<code>app/jcl/CBEXPORT.jcl:32</code>) places the 4-byte KSDS key at offset 28, whereas <code>EXPORT-SEQUENCE-NUM</code> starts at offset 27 (1 + 26 bytes; <code>app/cpy/CVEXPORT.cpy:10-16</code>). The index key spans the low 3 bytes of sequence plus the first byte of branch ID &mdash; harmless for sequential runs below 2<sup>24</sup> records, but broken for keyed lookup.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-05</td><td>Debt</td><td>Both programs declare <code>RECORD KEY IS EXPORT-SEQUENCE-NUM</code> (<code>app/cbl/CBEXPORT.cbl:68</code>, <code>app/cbl/CBIMPORT.cbl:40</code>), yet <code>CVEXPORT</code> is copied into <code>WORKING-STORAGE</code> (<code>app/cbl/CBEXPORT.cbl:96</code>, <code>app/cbl/CBIMPORT.cbl:113</code>) while the FD record is plain <code>PIC X(500)</code> (<code>app/cbl/CBEXPORT.cbl:92</code>, <code>app/cbl/CBIMPORT.cbl:79</code>). Standard Enterprise COBOL requires the record key inside the FD record; verify against a mainframe compile listing.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-06</td><td>Question</td><td><code>FTPJCL.JCL</code> does not transfer the export file: it PUTs <code>'AWS.M2.CARDEMO.FTP.TEST'</code> (misspelled) as <code>welcome.txt</code> in <code>ASCII</code> mode (<code>app/jcl/FTPJCL.JCL:36, 40</code>), which would corrupt <code>COMP</code>/<code>COMP-3</code> fields, and its header claims "RECEIVE" while the card sends (<code>:22</code>). Define the HSBC UK encrypted binary transport mechanism (SFTP / MFT / encrypted object storage) for boundary B-12.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-07</td><td>Question</td><td><code>CBEXPORT</code> reads masters <code>DISP=SHR</code> (<code>app/jcl/CBEXPORT.jcl:49-58</code>) without <code>CLOSEFIL</code>/<code>OPENFIL</code>. Even <code>CLOSEFIL</code> does not close <code>CUSTDAT</code> or <code>CARDDAT</code> in <code>CICSAWSA</code> (<code>app/jcl/CLOSEFIL.jcl:26-30</code>). Confirm whether an extended CICS quiesce window is required for a consistent migration snapshot.</td><td>Cards Operations / Operational Resilience</td><td>Open</td></tr>
+  <tr><td class="id">Q-08</td><td>Question</td><td>The sample unload <code>app/data/EBCDIC/AWS.M2.CARDDEMO.EXPORT.DATA.PS</code> has 6-digit fractional timestamps (<code>2025-09-28 22:53:40.000000</code>) and sequence numbers 1&hellip;509 with gaps at 451&ndash;459, whereas <code>CBEXPORT.cbl:191-194</code> writes <code>.00</code> plus four spaces and contiguous 1&hellip;N sequences. Confirm which contract downstream consumers expect.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-09</td><td>Debt</td><td><code>EXPORT-BRANCH-ID</code> (<code>'0001'</code>) and <code>EXPORT-REGION-CODE</code> (<code>'NORTH'</code>) are hard-coded literals and the whole estate is exported despite the "branch migration" comments (<code>app/cbl/CBEXPORT.cbl:8, 278-279</code>). Selective portfolio/cohort export would be new scope (and may be needed for UK GDPR Art. 5(1)(c) data minimisation).</td><td>Card Account Servicing / Data Privacy Office</td><td>Open</td></tr>
+  <tr><td class="id">Q-10</td><td>Debt</td><td><code>CBIMPORT</code>'s header claims "Validate data integrity using checksums" (<code>app/cbl/CBIMPORT.cbl:31</code>) and names only four outputs (<code>:10-11</code>), whereas the program writes five data files plus an error file and <code>3000-VALIDATE-IMPORT</code> prints two unconditional success lines (<code>:449-452</code>). Define GBP balance and hash-total conversion controls before production cut-over.</td><td>Cards Finance &amp; Regulatory Reporting</td><td>Open</td></tr>
+  <tr><td class="id">Q-11</td><td>Debt</td><td><code>CBIMPORT</code> outputs use <code>DISP=(NEW,CATLG,DELETE)</code> with no prior delete step (<code>app/jcl/CBIMPORT.jcl:33-60</code>), so reruns fail at allocation until previous datasets are removed.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-12</td><td>Assumption</td><td>HSBC UK Bank plc WPB UK credit card entity mapping (<code>CUSTDATA</code> = personal customer, <code>ACCTDATA</code> = credit card account in GBP, <code>CARDDATA</code> = card plastic/PAN, <code>CARDXREF</code> = card link, <code>TRANSACT</code> = card transactions) and assumed owner team names (WPB Cards Technology &ndash; Batch Services, Cards Operations, Card Account Servicing, Cards Finance &amp; Regulatory Reporting, Cybersecurity &ndash; IAM, Data Privacy Office, Operational Resilience) are adopted from the HSBC UK engagement profile and not defined in repo.</td><td>Card Account Servicing</td><td>Open</td></tr>
+  <tr><td class="id">Q-13</td><td>Assumption</td><td>The HSBC UK business use case &mdash; extract and reload for a card-platform migration or data-centre move &mdash; is assumed from the engagement profile. Confirm the target platform, whether it crosses the HSBC UK ring-fenced bank perimeter or involves a third-party/cloud provider (triggering PRA SS2/21), and the accountable SM&amp;CR approver.</td><td>Card Account Servicing / Operational Resilience</td><td>Open</td></tr>
+  <tr><td class="id">Q-14</td><td>Question</td><td><code>CVEXPORT</code> exports clear-text PAN (<code>EXP-CARD-NUM</code>, <code>EXP-XREF-CARD-NUM</code>, <code>EXP-TRAN-CARD-NUM</code>), CVV (<code>EXP-CARD-CVV-CD</code>) and full customer PII, and <code>FTPJCL.JCL</code> holds clear-text credentials over plain FTP. Before any production use, confirm PCI DSS v4.0 remediation (removal/masking of CVV under Req. 3.3.1, encryption of PAN at rest and in transit), UK GDPR DPIA / transfer safeguards, and staging-file retention/disposal rules.</td><td>Cybersecurity &ndash; Identity &amp; Access Management (RACF) / Data Privacy Office</td><td>Open</td></tr>
+</table>
+
+<footer>
+  <div class="legal">
+    Functional Requirement Document &mdash; aws-mainframe-modernization-carddemo, branch <code>devin/carddemo-integration</code>.<br>
+    Classification: INTERNAL. &copy; HSBC UK Bank plc. For internal use only.
+  </div>
+  <div class="brand">
+    <svg viewBox="0 0 400 200" role="img" aria-label="HSBC">
+      <polygon points="0,100 100,0 100,200" fill="#db0011"/>
+      <polygon points="400,100 300,0 300,200" fill="#db0011"/>
+      <polygon points="100,0 300,0 200,100" fill="#db0011"/>
+      <polygon points="100,200 300,200 200,100" fill="#db0011"/>
+      <polygon points="100,0 200,100 100,200" fill="#ffffff"/>
+      <polygon points="300,0 200,100 300,200" fill="#ffffff"/>
+    </svg>
+    <span class="wordmark">HSBC UK</span>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
