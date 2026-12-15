@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSBC — FRD — DailyTransactionBackup</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.mermaid) {
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          primaryColor: "#ffffff", primaryBorderColor: "#db0011", primaryTextColor: "#000000",
+          lineColor: "#333333", fontFamily: "Univers Next for HSBC, Arial, Helvetica, sans-serif"
+        }
+      });
+    }
+  });
+</script>
+<style>
+  :root {
+    --hsbc-red: #db0011; --hsbc-red-dark: #af000d; --black: #000000;
+    --ink: #333333; --muted: #767676; --line: #d7d8d6; --bg: #ffffff;
+    --panel: #f3f3f3; --panel-2: #ededed;
+    --warn-bg: #fbe9ea; --warn-line: #db0011;
+    --tag-batch: #000000; --tag-online: #00847f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Univers Next for HSBC", "Univers", Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+  a { color: var(--hsbc-red); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Brand bar */
+  .brand-bar { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .brand-bar .inner { max-width: 1080px; margin: 0 auto; padding: 14px 40px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { height: 28px; width: auto; display: block; }
+  .brand .wordmark { font-weight: 700; font-size: 1.35em; letter-spacing: 0.02em; color: var(--black); line-height: 1; }
+  .brand .division { border-left: 1px solid var(--line); padding-left: 12px; margin-left: 4px; font-size: 0.82em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .classification { font-size: 0.72em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hsbc-red); border: 1px solid var(--hsbc-red); padding: 3px 10px; }
+  .red-rule { height: 4px; background: var(--hsbc-red); }
+
+  .page { max-width: 1080px; margin: 0 auto; padding: 32px 40px 80px; }
+
+  header.doc-head { padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .doc-kicker { font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.12em; color: var(--hsbc-red); font-weight: 700; margin-bottom: 8px; }
+  h1 { font-size: 2em; font-weight: 300; margin: 0 0 6px; color: var(--black); letter-spacing: -0.01em; }
+  h1 strong { font-weight: 700; }
+  h2 { font-size: 1.25em; font-weight: 700; margin: 44px 0 12px; padding: 0 0 6px 14px; border-left: 4px solid var(--hsbc-red); border-bottom: 1px solid var(--line); color: var(--black); }
+  h3 { font-size: 1.02em; font-weight: 700; margin: 24px 0 8px; color: var(--black); }
+  .subtitle { color: var(--muted); font-size: 0.98em; }
+
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 0; color: #fff; font-size: 0.5em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; vertical-align: middle; position: relative; top: -4px; }
+  .tag.batch { background: var(--tag-batch); }
+  .tag.online { background: var(--tag-online); }
+
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92em; }
+  th, td { border: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--black); color: #fff; font-weight: 700; font-size: 0.85em; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 2px solid var(--hsbc-red); }
+  tr:nth-child(even) td { background: var(--panel); }
+  code, .mono { font-family: "Consolas", "Menlo", monospace; font-size: 0.93em; background: var(--panel-2); padding: 1px 4px; border-radius: 0; color: var(--black); }
+
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 16px 0; }
+  .meta-grid .cell { background: var(--panel); border-top: 3px solid var(--hsbc-red); padding: 10px 12px; }
+  .meta-grid .cell .k { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .meta-grid .cell .v { font-weight: 700; color: var(--black); }
+
+  .note { background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: 10px 14px; margin: 14px 0; font-size: 0.92em; color: var(--black); }
+  .guidance { color: var(--muted); font-style: italic; font-size: 0.9em; }
+  .diagram { background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--hsbc-red); padding: 16px; overflow-x: auto; }
+
+  nav.toc { background: var(--panel); border-left: 4px solid var(--black); padding: 12px 20px; font-size: 0.92em; }
+  nav.toc strong { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em; color: var(--black); }
+  nav.toc ol { margin: 6px 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc li { break-inside: avoid; }
+  nav.toc a { color: var(--ink); }
+  nav.toc a:hover { color: var(--hsbc-red); }
+
+  footer { margin-top: 60px; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 0.82em; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  footer .legal { max-width: 70%; }
+  footer .brand svg { height: 18px; }
+  footer .brand .wordmark { font-size: 0.95em; }
+
+  @media print {
+    .page { padding: 0 0 40px; }
+    h2 { break-after: avoid; }
+    table, .diagram, .note { break-inside: avoid; }
+  }
+</style>
+<style>
+  /* Page-local rules for this FRD (not part of the template) */
+  td, th, .cell .v, code, .mono { overflow-wrap: anywhere; }
+  th { overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+  table.fixed { table-layout: fixed; }
+  td.id, th.id { white-space: nowrap; }
+  ul.tight { margin: 6px 0; padding-left: 20px; }
+  ul.tight li { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<div class="brand-bar">
+  <div class="inner">
+    <div class="brand">
+      <svg viewBox="0 0 400 200" role="img" aria-label="HSBC">
+        <polygon points="0,100 100,0 100,200" fill="#db0011"/>
+        <polygon points="400,100 300,0 300,200" fill="#db0011"/>
+        <polygon points="100,0 300,0 200,100" fill="#db0011"/>
+        <polygon points="100,200 300,200 200,100" fill="#db0011"/>
+        <polygon points="100,0 200,100 100,200" fill="#ffffff"/>
+        <polygon points="300,0 200,100 300,200" fill="#ffffff"/>
+      </svg>
+      <span class="wordmark">HSBC UK</span>
+      <span class="division">Wealth &amp; Personal Banking Technology &mdash; Mainframe Modernisation</span>
+    </div>
+    <span class="classification">Internal</span>
+  </div>
+</div>
+<div class="red-rule"></div>
+
+<div class="page">
+
+<header class="doc-head">
+  <div class="doc-kicker">Functional Requirement Document</div>
+  <h1><strong>DailyTransactionBackup</strong> <span class="tag batch">Batch</span></h1>
+  <div class="subtitle">Daily transaction file backup to GDG and re-define of an empty transaction KSDS &mdash; nightly recovery copy of the WPB UK credit card transaction file, then an empty file for the next posting cycle.</div>
+</header>
+
+<div class="meta-grid">
+  <div class="cell"><div class="k">Stream type</div><div class="v">Batch cycle</div></div>
+  <div class="cell"><div class="k">Application</div><div class="v">CARDDEMO</div></div>
+  <div class="cell"><div class="k">Scheduler table / CICS group</div><div class="v">Control-M folder DAILY-TransactionBackup (no CA-7 equivalent); CICS group CARDDEMO, region CICSAWSA</div></div>
+  <div class="cell"><div class="k">Owner</div><div class="v">WPB Cards Technology &ndash; Batch Services (assumption, A-02)</div></div>
+  <div class="cell"><div class="k">Run window / availability</div><div class="v">Submission allowed until 23:00 on the order date (TIMETO); no earliest start defined. Online card files closed from CLOSEFIL to OPENFIL.</div></div>
+  <div class="cell"><div class="k">Calendar / frequency</div><div class="v">Daily, every calendar day (DAYS=ALL, January&ndash;December)</div></div>
+  <div class="cell"><div class="k">Criticality</div><div class="v">Not set in source (Control-M CRITICAL=0). Proposed: High, supports an important business service (assumption, A-05)</div></div>
+  <div class="cell"><div class="k">Date / Author</div><div class="v">2026-12-15 &middot; Devin</div></div>
+  <div class="cell"><div class="k">Doc status</div><div class="v">DRAFT</div></div>
+</div>
+
+<table>
+  <tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr>
+  <tr><td>0.1</td><td>2026-12-15</td><td>Devin</td><td>Initial draft for the HSBC UK FRD set. Facts verified against <code>devin/carddemo-integration</code> at <code>4c30a06</code>.</td></tr>
+</table>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#purpose">Business purpose</a></li>
+    <li><a href="#flow">Flow diagram</a></li>
+    <li><a href="#inventory">Job / screen inventory</a></li>
+    <li><a href="#dependencies">Dependencies</a></li>
+    <li><a href="#requirements">Functional requirements</a></li>
+    <li><a href="#restart">Restart, recovery &amp; error handling</a></li>
+    <li><a href="#nfr">Non-functional requirements</a></li>
+    <li><a href="#interfaces">Interfaces &amp; data layouts</a></li>
+    <li><a href="#security">Security &amp; access</a></li>
+    <li><a href="#target">Target-state mapping</a></li>
+    <li><a href="#open">Assumptions, debt &amp; open questions</a></li>
+  </ol>
+</nav>
+
+<h2 id="purpose">1. Business purpose</h2>
+<p>CardDemo is read here as the HSBC UK credit card servicing platform for Wealth and Personal Banking (WPB) UK. Its transaction file, <code>AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS</code>, holds the posted card transactions (purchases, cash advances, payments, fees and interest, in GBP) that colleagues see in the online servicing screens through CICS file <code>TRANSACT</code> (<code>app/csd/CARDDEMO.CSD:76-77</code>). CICS keeps no recovery log for this file: it is defined <code>JOURNAL(NO)</code>, <code>RECOVERY(NONE)</code>, <code>BACKUPTYPE(STATIC)</code> (<code>app/csd/CARDDEMO.CSD:82-85</code>). The daily posting program CBTRN02C opens the file <code>OUTPUT</code> (<code>app/cbl/CBTRN02C.cbl:256</code>), which means each posting run replaces the file rather than adding to it.</p>
+<p>This chain takes the copy that protects the bank against that replacement. <strong>TRANBKP</strong> (job card <code>'REPRO and Delete Transaction Master'</code>, <code>app/jcl/TRANBKP.jcl:1</code>) copies every card transaction to a new generation of the GDG <code>AWS.M2.CARDDEMO.TRANSACT.BKUP</code>. It then deletes the transaction cluster and its alternate index and re-defines the cluster empty (<code>app/jcl/TRANBKP.jcl:23-67</code>). <strong>CLOSEFIL</strong> and <strong>OPENFIL</strong> close and re-open the card files in CICS region <code>CICSAWSA</code> around the work, so that no colleague session holds the file while IDCAMS deletes it (<code>app/jcl/CLOSEFIL.jcl:26-30</code>, <code>app/jcl/OPENFIL.jcl:26-30</code>). <strong>WAITSTEP</strong> waits a fixed 36 seconds before the files are re-opened (<code>app/jcl/WAITSTEP.jcl:20-26</code>).</p>
+<p><strong>If the chain does not run:</strong> (a) the next posting run overwrites the card transaction file with no copy of what it held, so a failed or disputed posting cannot be rebuilt from a recovery point; (b) the monthly interest job COMBTRAN, which sorts <code>TRANSACT.BKUP(0)</code> (<code>app/jcl/COMBTRAN.jcl:23-24</code>), merges an out-of-date generation into the file that interest and statements are based on; (c) if CLOSEFIL ran and OPENFIL did not, the transaction, card cross-reference, card account and user-security files stay closed. Colleagues then cannot view card accounts or transactions or sign on to card servicing until the files are re-opened.</p>
+<table class="fixed">
+  <colgroup><col style="width:28%"><col style="width:72%"></colgroup>
+  <tr><th>Business capability</th><th>How this stream serves it</th></tr>
+  <tr><td>Card transaction recovery point</td><td>Keeps the most recent copies of the posted card transaction file as GDG generations <code>TRANSACT.BKUP(+1)</code>; the GDG base is <code>LIMIT(5)</code> (<code>app/jcl/DEFGDGB.jcl:24-28</code>). The sample catalogue lists five active generations G0072&ndash;G0076 (<code>app/catlg/LISTCAT.txt:1631-1643</code>).</td></tr>
+  <tr><td>Daily posting of card transactions to card accounts</td><td>Leaves an empty transaction file, defined <code>KEYS(16 0)</code> and <code>RECORDSIZE(350 350)</code> (<code>app/jcl/TRANBKP.jcl:54-67</code>), for CBTRN02C's <code>OPEN OUTPUT</code>. Posting itself is scheduled only in CA-7, not in this folder (Q-01).</td></tr>
+  <tr><td>Monthly interest on card balances</td><td>Provides the <code>TRANSACT.BKUP(0)</code> input that COMBTRAN merges with the system-generated interest and fee transactions <code>SYSTRAN(0)</code> and reloads into the transaction file (<code>app/jcl/COMBTRAN.jcl:22-48</code>).</td></tr>
+  <tr><td>Colleague card servicing availability</td><td>Closes and re-opens <code>TRANSACT</code>, <code>CCXREF</code> (card-to-account-to-customer link), <code>ACCTDAT</code> (credit card accounts), <code>CXACAIX</code> (account-key path into the link) and <code>USRSEC</code> (colleague sign-on) in CICSAWSA, so batch and online never use the datasets at the same time.</td></tr>
+</table>
+
+<h2 id="flow">2. Flow diagram</h2>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    S(["Control-M orders folder<br/>DAILY-TransactionBackup<br/>DAYS=ALL, JAN-DEC, TIMETO 23:00"]) --> A
+    A["CLOSEFIL<br/>step CLCIFIL, PGM=SDSF<br/>/F CICSAWSA CEMT SET FIL ... CLO<br/>TRANSACT, CCXREF, ACCTDAT, CXACAIX, USRSEC"]
+    A -- "OUTCOND +DAILY-TransactionBackup-CLOSEFIL" --> B1
+    subgraph TBK["TRANBKP (JCLLIB AWS.M2.CARDDEMO.PROC)"]
+        B1["STEP05R, PROC=REPROC<br/>IDCAMS REPRO INFILE(FILEIN) OUTFILE(FILEOUT)<br/>TRANSACT.VSAM.KSDS to TRANSACT.BKUP(+1)<br/>DISP=(NEW,CATLG,DELETE), LRECL=350 FB"]
+        B2["STEP05, IDCAMS, no COND<br/>DELETE KSDS CLUSTER<br/>DELETE AIX ALTERNATEINDEX<br/>IF MAXCC LE 08 THEN SET MAXCC = 0"]
+        B3["STEP10, IDCAMS, COND=(4,LT)<br/>DEFINE CLUSTER KEYS(16 0)<br/>RECORDSIZE(350 350) INDEXED"]
+        B1 -- "runs whatever STEP05R RC" --> B2
+        B2 -- "bypassed if an earlier step RC above 4" --> B3
+    end
+    B3 -- "ended OK: OUTCOND<br/>+DAILY-TransactionBackup-TRANBKP" --> C
+    C["WAITSTEP<br/>step WAIT, PGM=COBSWAIT, CALL MVSWAIT<br/>SYSIN 00003600 centiseconds = 36 s"]
+    C -- "OUTCOND +DAILY-TransactionBackup-WAITSTEP" --> D
+    D["OPENFIL<br/>step OPCIFIL, PGM=SDSF<br/>/F CICSAWSA CEMT SET FIL ... OPE (same 5 files)"]
+    D --> E(["End of folder<br/>OPENFIL deletes its IN condition, adds none"])
+    B2 -. "AIX deleted,<br/>not rebuilt here" .-> X["TRANIDX (not scheduled)<br/>DEFINE AIX KEYS(26 304)<br/>DEFINE PATH, BLDINDEX"]
+    B1 -. "BKUP(0) read by" .-> M["COMBTRAN<br/>Control-M MONTHLY-InterestCalculation"]
+    R["TRANREPT (submitted from CICS)<br/>also writes TRANSACT.BKUP(+1)"] -. "same GDG" .-> B1
+    P["CA-7 SCHID=030<br/>CLOSEFIL, CBPAUP0J, POSTTRAN,<br/>WAITSTEP, OPENFIL<br/>no TRANBKP"] -. "no scheduler link (Q-01)" .-> A
+    classDef offchain stroke-dasharray: 5 5;
+    class X,M,R,P offchain;
+</pre>
+</div>
+<div class="note"><strong>Gating conditions:</strong> Control-M releases each job on its predecessor's OUT condition for the same order date (ODAT), and the successor deletes that condition when it runs. CLOSEFIL adds <code>DAILY-TransactionBackup-CLOSEFIL</code> (<code>app/scheduler/CardDemo.controlm:5</code>). TRANBKP waits on it, deletes it and adds <code>DAILY-TransactionBackup-TRANBKP</code> (<code>:9-11</code>). WAITSTEP waits on that, deletes it and adds <code>DAILY-TransactionBackup-WAITSTEP</code> (<code>:15-17</code>). OPENFIL waits on that and deletes it without adding another (<code>:21-22</code>). The folder has no ON/DO, MAXRC or TIMEFROM statements, so a successor is released when its predecessor ends OK under the site default (Q-02). No return-code value is tested between jobs. Inside TRANBKP the only step gate is <code>STEP10 EXEC PGM=IDCAMS,COND=(4,LT)</code> (<code>app/jcl/TRANBKP.jcl:51</code>): the re-define is bypassed if an earlier step ended above RC 4. The DELETE step <code>STEP05</code> has no COND (<code>:37</code>) and runs whatever the REPRO returned.</div>
+<div class="note"><strong>The schedulers disagree.</strong> CA-7 has no TRANBKP at all. Its SCHID=030 daily network is CLOSEFIL &rarr; CBPAUP0J &rarr; POSTTRAN &rarr; WAITSTEP &rarr; OPENFIL (triggers at <code>app/scheduler/CardDemo.ca7:43</code>, <code>:70</code>, <code>:97</code>, <code>:124</code>; OPENFIL <code>N -- COMP TRIGGERS OTHER JOBS</code> at <code>:138</code>). This Control-M folder has TRANBKP and no POSTTRAN (<code>app/scheduler/CardDemo.controlm:3-25</code>). The index sequence CLOSEFIL &rarr; TRANBKP &rarr; WAITSTEP &rarr; OPENFIL is correct for the Control-M folder. This FRD describes that folder as written and does not assert a combined chain with DailyTransactionPosting (Q-01).</div>
+
+<h2 id="inventory">3. Job / screen inventory</h2>
+<table class="fixed">
+  <colgroup><col style="width:7%"><col style="width:11%"><col style="width:17%"><col style="width:37%"><col style="width:28%"></colgroup>
+  <tr><th>Order</th><th>Job</th><th>Program(s)</th><th>Function</th><th>Restart point / entry condition</th></tr>
+  <tr><td>1</td><td class="mono">CLOSEFIL</td><td class="mono">SDSF (step CLCIFIL)</td><td>Issues five MVS MODIFY commands to region CICSAWSA: <code>CEMT SET FIL(TRANSACT ) CLO</code>, then <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code>, <code>USRSEC</code> (<code>app/jcl/CLOSEFIL.jcl:22-30</code>). The README calls this <code>IEFBR14</code>; the JCL wins.</td><td>Folder entry: JOBISN 1, no IN condition (<code>app/scheduler/CardDemo.controlm:4-5</code>). Safe to rerun; closing a closed file changes nothing.</td></tr>
+  <tr><td>2</td><td class="mono">TRANBKP</td><td class="mono">IDCAMS via PROC REPROC (STEP05R); IDCAMS (STEP05); IDCAMS (STEP10)</td><td>REPRO of <code>TRANSACT.VSAM.KSDS</code> to <code>TRANSACT.BKUP(+1)</code> (<code>app/jcl/TRANBKP.jcl:23-33</code>, <code>app/proc/REPROC.prc:21-28</code>, control card <code>app/ctl/REPROCT.ctl:15</code>); DELETE of the cluster and the alternate index (<code>:40-45</code>); DEFINE CLUSTER <code>KEYS(16 0) RECORDSIZE(350 350) INDEXED</code> (<code>:54-67</code>). The AIX is not re-created.</td><td>IN condition <code>DAILY-TransactionBackup-CLOSEFIL</code> (<code>controlm:9</code>). Not idempotent: a rerun after STEP05R succeeded copies the now-empty file into another generation (FR-18). Restart at STEP10 only if STEP05R and STEP05 both completed.</td></tr>
+  <tr><td>3</td><td class="mono">WAITSTEP</td><td class="mono">COBSWAIT &rarr; MVSWAIT (step WAIT)</td><td>Reads <code>00003600</code> from SYSIN and waits 3,600 centiseconds = 36 s (<code>app/jcl/WAITSTEP.jcl:20-26</code>, <code>app/cbl/COBSWAIT.cbl:36-38</code>, <code>app/asm/MVSWAIT.asm:20-23</code>, <code>app/maclib/ASMWAIT.mac:19</code> <code>STIMER WAIT,BINTVL=</code>).</td><td>IN condition <code>DAILY-TransactionBackup-TRANBKP</code> (<code>controlm:15</code>). Safe to rerun; touches no data.</td></tr>
+  <tr><td>4</td><td class="mono">OPENFIL</td><td class="mono">SDSF (step OPCIFIL)</td><td>The same five files, <code>CEMT SET FIL(...) OPE</code> (<code>app/jcl/OPENFIL.jcl:22-30</code>). README says <code>IEFBR14</code>; the JCL wins.</td><td>IN condition <code>DAILY-TransactionBackup-WAITSTEP</code> (<code>controlm:21</code>). Safe to rerun. Last job; adds no condition (<code>controlm:20-24</code>).</td></tr>
+  <tr><td>&mdash;</td><td class="mono">TRANIDX</td><td class="mono">IDCAMS (STEP20, STEP25, STEP30)</td><td>Not in the folder. Re-creates what TRANBKP STEP05 deleted: <code>DEFINE ALTERNATEINDEX ... KEYS(26 304) NONUNIQUEKEY UPGRADE</code> (<code>app/jcl/TRANIDX.jcl:25-34</code>), <code>DEFINE PATH</code> (<code>:42-44</code>), <code>BLDINDEX</code> (<code>:52-54</code>).</td><td>In neither scheduler. Submitted by hand or by developer scripts (<code>scripts/run_posting.sh:30</code>, <code>scripts/run_full_batch.sh:62</code>) (Q-04).</td></tr>
+</table>
+
+<h2 id="dependencies">4. Dependencies</h2>
+<h3>4.1 DB2 tables</h3>
+<table>
+  <tr><th>Table</th><th>Access</th><th>Used by</th><th>Notes</th></tr>
+  <tr><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>None. No step in CLOSEFIL, TRANBKP, WAITSTEP or OPENFIL references DB2 (no DSN, IKJEFT01 or DSNTIAUL step in the four members).</td></tr>
+</table>
+<h3>4.2 VSAM files &amp; datasets</h3>
+<table class="fixed">
+  <colgroup><col style="width:24%"><col style="width:13%"><col style="width:11%"><col style="width:14%"><col style="width:38%"></colgroup>
+  <tr><th>Dataset</th><th>Type</th><th>Access</th><th>Used by</th><th>Notes</th></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS</td><td>KSDS</td><td>R (REPRO), then DELETE / DEFINE</td><td class="mono">TRANBKP STEP05R, STEP05, STEP10</td><td><code>app/jcl/TRANBKP.jcl:26-27</code>, <code>:40-41</code>, <code>:54-67</code>; components <code>...KSDS.DATA</code>, <code>...KSDS.INDEX</code> (<code>:64-66</code>). CICS <code>FILE(TRANSACT)</code> (<code>app/csd/CARDDEMO.CSD:76-77</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX</td><td>AIX (and PATH)</td><td>DELETE</td><td class="mono">TRANBKP STEP05</td><td><code>app/jcl/TRANBKP.jcl:43-44</code>. Re-created only by <code>app/jcl/TRANIDX.jcl:25-54</code> or <code>app/jcl/TRANFILE.jcl:82-111</code>. No CSD FILE maps this path; CICS <code>CXACAIX</code> is the CARDXREF path (<code>app/csd/CARDDEMO.CSD:63-65</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.BKUP(+1)</td><td>GDG generation, PS FB 350</td><td>W (new generation)</td><td class="mono">TRANBKP STEP05R (PRC001.FILEOUT)</td><td><code>app/jcl/TRANBKP.jcl:29-33</code>: <code>DISP=(NEW,CATLG,DELETE)</code>, <code>DCB=(LRECL=350,RECFM=FB,BLKSIZE=0)</code>, <code>SPACE=(CYL,(1,1),RLSE)</code>. GDG base <code>LIMIT(5) SCRATCH</code> in <code>app/jcl/DEFGDGB.jcl:24-28</code>, but the sample catalogue shows <code>NOSCRATCH</code> (<code>app/catlg/LISTCAT.txt:1637</code>, Q-03). TRANREPT also writes <code>(+1)</code> (<code>app/jcl/TRANREPT.jcl:29-33</code>); COMBTRAN reads <code>(0)</code> (<code>app/jcl/COMBTRAN.jcl:23-24</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CNTL(REPROCT)</td><td>PDS member (control card)</td><td>R</td><td class="mono">REPROC PRC001 SYSIN</td><td><code>app/proc/REPROC.prc:27-28</code>. Source is <code>app/ctl/REPROCT.ctl:15</code>: <code>REPRO INFILE(FILEIN) OUTFILE(FILEOUT)</code>, with no FROMKEY, TOKEY, SKIP or COUNT. A full sequential copy.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.LOADLIB</td><td>Load library</td><td>R</td><td class="mono">WAITSTEP STEPLIB</td><td><code>app/jcl/WAITSTEP.jcl:23</code> (COBSWAIT, MVSWAIT).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.PROC</td><td>PROCLIB</td><td>R</td><td class="mono">TRANBKP JCLLIB</td><td><code>app/jcl/TRANBKP.jcl:19</code>; member REPROC = <code>app/proc/REPROC.prc</code>.</td></tr>
+  <tr><td class="mono">CICS files TRANSACT, CCXREF, ACCTDAT, CXACAIX, USRSEC</td><td>CICS FILE resources</td><td>CLO / OPE</td><td class="mono">CLOSEFIL, OPENFIL</td><td>Definitions: <code>app/csd/CARDDEMO.CSD:1</code> (ACCTDAT), <code>:37</code> (CCXREF), <code>:63</code> (CXACAIX), <code>:76</code> (TRANSACT), <code>:88</code> (USRSEC). TRANBKP touches only TRANSACT; the other four are closed because every Control-M chain uses the same CLOSEFIL member.</td></tr>
+</table>
+<h3>4.3 Shared utilities &amp; copybooks</h3>
+<table class="fixed">
+  <colgroup><col style="width:26%"><col style="width:18%"><col style="width:56%"></colgroup>
+  <tr><th>Asset</th><th>Kind</th><th>Role</th></tr>
+  <tr><td class="mono">app/proc/REPROC.prc</td><td>Proc</td><td>Generic IDCAMS REPRO wrapper: <code>PRC001 EXEC PGM=IDCAMS</code>; FILEIN and FILEOUT default to <code>NULLFILE</code> and the job overrides them; SYSIN is <code>&amp;CNTLLIB(REPROCT)</code> (<code>app/proc/REPROC.prc:21-28</code>). Shared with TRANREPT (<code>app/jcl/TRANREPT.jcl:23-24</code>).</td></tr>
+  <tr><td class="mono">app/ctl/REPROCT.ctl</td><td>Control card</td><td><code>REPRO INFILE(FILEIN) OUTFILE(FILEOUT)</code> (<code>:15</code>). The only statement in the member.</td></tr>
+  <tr><td class="mono">app/cbl/COBSWAIT.cbl</td><td>Batch COBOL program</td><td><code>ACCEPT PARM-VALUE FROM SYSIN</code> (<code>PIC X(8)</code>), <code>MOVE</code> to <code>MVSWAIT-TIME PIC 9(8) COMP</code>, <code>CALL 'MVSWAIT'</code>, <code>STOP RUN</code> (<code>app/cbl/COBSWAIT.cbl:30-40</code>).</td></tr>
+  <tr><td class="mono">app/asm/MVSWAIT.asm, app/maclib/ASMWAIT.mac</td><td>Assembler subroutine + macro</td><td>Loads the delay from the caller's parameter (<code>MVSWAIT.asm:20-22</code>) and issues <code>ASMWAIT</code> (<code>:23</code>), which expands to <code>STIMER WAIT,BINTVL=</code> (<code>ASMWAIT.mac:19</code>). Zeroes R15 before returning (<code>MVSWAIT.asm:26</code>), so the step ends RC 0.</td></tr>
+  <tr><td class="mono">app/cpy/CVTRA05Y.cpy</td><td>Copybook</td><td><code>TRAN-RECORD</code>, 350 bytes: <code>TRAN-ID PIC X(16)</code> at offset 0 = <code>KEYS(16 0)</code>; <code>TRAN-PROC-TS PIC X(26)</code> at offset 304 = AIX <code>KEYS(26 304)</code> (<code>app/cpy/CVTRA05Y.cpy:4-18</code>). No program in the chain copies it; it is the record contract the IDCAMS parameters must match.</td></tr>
+  <tr><td class="mono">app/jcl/DEFGDGB.jcl</td><td>One-off JCL</td><td>Defines the GDG base <code>AWS.M2.CARDDEMO.TRANSACT.BKUP LIMIT(5) SCRATCH</code>; <code>IF LASTCC=12 THEN SET MAXCC=0</code> lets it be rerun when the base exists (<code>app/jcl/DEFGDGB.jcl:24-29</code>).</td></tr>
+  <tr><td class="mono">app/jcl/TRANFILE.jcl</td><td>One-off JCL</td><td>Initial build of the transaction file: CEMT CLO of TRANSACT and CXACAIX (<code>:26-27</code>), the same DELETE as TRANBKP (<code>:35-40</code>), DEFINE, REPRO from the initial load (<code>:67-74</code>), AIX + PATH + BLDINDEX (<code>:82-111</code>), CEMT OPE (<code>:120-121</code>). The full define, load and index sequence that TRANBKP only half performs.</td></tr>
+</table>
+<h3>4.4 Other applications &amp; external events</h3>
+<table class="fixed">
+  <colgroup><col style="width:24%"><col style="width:16%"><col style="width:18%"><col style="width:42%"></colgroup>
+  <tr><th>Dependency</th><th>Direction</th><th>Mechanism</th><th>Notes</th></tr>
+  <tr><td>CICS region CICSAWSA (colleague card servicing)</td><td>Upstream and downstream</td><td>MVS MODIFY via SDSF batch</td><td><code>/F CICSAWSA,'CEMT SET FIL(...) CLO|OPE'</code> (<code>app/jcl/CLOSEFIL.jcl:26-30</code>, <code>app/jcl/OPENFIL.jcl:26-30</code>). The region must be up. The JCL does not check the CEMT response (Q-06).</td></tr>
+  <tr><td>POSTTRAN / CBTRN02C (daily card transaction posting)</td><td>Downstream (loads the emptied file)</td><td>Dataset state</td><td>Opens TRANFILE <code>OUTPUT</code> on the cluster TRANBKP defined (<code>app/jcl/POSTTRAN.jcl:28-29</code>, <code>app/cbl/CBTRN02C.cbl:256</code>). Scheduled only in CA-7 SCHID=030, which has no TRANBKP (<code>app/scheduler/CardDemo.ca7:70</code>; Q-01).</td></tr>
+  <tr><td>COMBTRAN (Control-M MONTHLY-InterestCalculation)</td><td>Downstream (reads BKUP(0))</td><td>GDG relative generation</td><td>Sorts <code>TRANSACT.BKUP(0)</code> with <code>SYSTRAN(0)</code> (<code>app/jcl/COMBTRAN.jcl:23-26</code>) and REPROs the result into the transaction file (<code>:41-48</code>).</td></tr>
+  <tr><td>TRANREPT (colleague-requested transaction report)</td><td>Peer writer of the same GDG</td><td>GDG (+1)</td><td>CORPT00C writes the job to CICS TDQ <code>JOBS</code> (<code>app/cbl/CORPT00C.cbl:515-518</code>), which runs <code>PROC=TRANREPT</code> (<code>:94</code>). <code>app/jcl/TRANREPT.jcl:29-33</code> catalogues a new <code>TRANSACT.BKUP(+1)</code>, so each report run uses one of the five generations (Q-05).</td></tr>
+  <tr><td>CREASTMT (statements), CBEXPORT (data export)</td><td>Readers of the transaction file</td><td>DISP=SHR read</td><td><code>app/jcl/CREASTMT.JCL:45</code>, <code>app/jcl/CBEXPORT.jcl:55-56</code>. Between STEP05 and STEP10 the cluster does not exist; after TRANBKP and before the next load it is empty.</td></tr>
+  <tr><td>Control-M calendar</td><td>Upstream (trigger)</td><td>Folder order, <code>DAYS="ALL"</code></td><td><code>app/scheduler/CardDemo.controlm:4</code>. No file-arrival or external event condition.</td></tr>
+  <tr><td>Cards Finance &amp; Regulatory Reporting ledgers</td><td>None in source</td><td>&mdash;</td><td>No feed from this chain to a general ledger or regulatory reporting system exists in the repo. Any reconciliation that relies on the backup is an assumption (Q-11).</td></tr>
+</table>
+
+<h2 id="requirements">5. Functional requirements</h2>
+<table class="fixed">
+  <colgroup><col style="width:7%"><col style="width:33%"><col style="width:22%"><col style="width:38%"></colgroup>
+  <tr><th class="id">ID</th><th>Requirement</th><th>Source</th><th>Acceptance criteria</th></tr>
+  <tr><td class="id">FR-01</td><td>Before the backup starts, the five CICS files TRANSACT, CCXREF, ACCTDAT, CXACAIX and USRSEC are closed in region CICSAWSA, so no colleague session holds the card transaction file open.</td><td class="mono">app/jcl/CLOSEFIL.jcl:22-30</td><td>When TRANBKP starts, online access to the transaction store is disabled (legacy: <code>CEMT INQ FIL(TRANSACT)</code> shows CLOSED) and stays disabled until OPENFIL runs.</td></tr>
+  <tr><td class="id">FR-02</td><td>Jobs run strictly in the order CLOSEFIL &rarr; TRANBKP &rarr; WAITSTEP &rarr; OPENFIL. Only the immediate predecessor's condition for the same order date releases each successor.</td><td class="mono">app/scheduler/CardDemo.controlm:5, :9, :15, :21</td><td>While CLOSEFIL has not ended OK, TRANBKP does not start; while TRANBKP has not ended OK, neither WAITSTEP nor OPENFIL starts.</td></tr>
+  <tr><td class="id">FR-03</td><td>Each successor deletes the condition that released it (<code>OUTCOND SIGN="-"</code>), so one predecessor completion releases exactly one successor run.</td><td class="mono">app/scheduler/CardDemo.controlm:10, :16, :22</td><td>After OPENFIL ends, no <code>DAILY-TransactionBackup-*</code> condition remains for that order date; running the folder again needs a new CLOSEFIL run.</td></tr>
+  <tr><td class="id">FR-04</td><td>The whole card transaction file is copied to a new backup generation before any record is deleted. The copy is unfiltered.</td><td class="mono">app/jcl/TRANBKP.jcl:23-33 (STEP05R before STEP05 at :37); app/ctl/REPROCT.ctl:15</td><td>Record count and byte content of <code>TRANSACT.BKUP(+1)</code> equal the file as it stood when CLOSEFIL completed, in ascending <code>TRAN-ID</code> order.</td></tr>
+  <tr><td class="id">FR-05</td><td>The backup is a new catalogued generation of fixed 350-byte records. If the copy step abends, the new generation is deleted. If REPRO ends with a non-zero RC without abending, the generation is still catalogued.</td><td class="mono">app/jcl/TRANBKP.jcl:29-33 (DISP=(NEW,CATLG,DELETE))</td><td>After a successful run the GDG has one more generation: LRECL 350, RECFM FB, layout CVTRA05Y. After an abended copy step no new generation exists. After REPRO RC 8&ndash;12 without abend, a possibly partial generation exists (Q-09).</td></tr>
+  <tr><td class="id">FR-06</td><td>At most five backup generations are kept; a sixth rolls the oldest off.</td><td class="mono">app/jcl/DEFGDGB.jcl:24-28</td><td>After six consecutive successful runs exactly five generations are active and the earliest is no longer available as a relative generation. Whether it is also scratched depends on Q-03.</td></tr>
+  <tr><td class="id">FR-07</td><td>Downstream readers use the newest generation, whichever job wrote it: COMBTRAN reads <code>TRANSACT.BKUP(0)</code>, and TRANREPT writes <code>(+1)</code> to the same GDG.</td><td class="mono">app/jcl/COMBTRAN.jcl:23-24; app/jcl/TRANREPT.jcl:29-33</td><td>A migrated backup store exposes a "latest generation". The target decides (Q-05) whether a TRANREPT run between two TRANBKP runs may become COMBTRAN's input, and tests that decision.</td></tr>
+  <tr><td class="id">FR-08</td><td>After the copy, the base cluster and its alternate index are both deleted. A missing cluster or AIX is tolerated: IDCAMS MAXCC &le; 8 is reset to 0.</td><td class="mono">app/jcl/TRANBKP.jcl:40-45</td><td>TRANBKP does not fail when the AIX or the cluster does not exist; after STEP05 neither <code>TRANSACT.VSAM.KSDS</code> nor <code>TRANSACT.VSAM.AIX</code> is catalogued.</td></tr>
+  <tr><td class="id">FR-09</td><td>The transaction file is re-defined empty with exactly: INDEXED, <code>KEYS(16 0)</code>, <code>RECORDSIZE(350 350)</code>, <code>SHAREOPTIONS(2 3)</code>, ERASE, <code>CYLINDERS(1 5)</code>, <code>VOLUMES(AWSHJ1)</code>, components <code>...KSDS.DATA</code> and <code>...KSDS.INDEX</code>.</td><td class="mono">app/jcl/TRANBKP.jcl:54-67</td><td>LISTCAT of the new cluster shows KEYLEN 16, RKP 0, AVGLRECL = MAXLRECL = 350, SHROPTNS(2,3), ERASE and the component names above; the cluster holds zero records.</td></tr>
+  <tr><td class="id">FR-10</td><td>The re-define runs only if every earlier step ended RC &le; 4; the delete step runs unconditionally.</td><td class="mono">app/jcl/TRANBKP.jcl:37 (no COND), :51 (COND=(4,LT))</td><td>If STEP05R ends RC 8, STEP05 still runs and STEP10 is bypassed; if STEP05R ends RC 0 or 4, STEP10 runs.</td></tr>
+  <tr><td class="id">FR-11</td><td>When TRANBKP completes, the transaction file holds zero records and has no alternate index or path. The next loader (POSTTRAN's <code>OPEN OUTPUT</code> or COMBTRAN's REPRO) starts from empty.</td><td class="mono">app/jcl/TRANBKP.jcl:40-67; app/cbl/CBTRN02C.cbl:256; app/jcl/COMBTRAN.jcl:41-48</td><td>A count of the transaction store right after TRANBKP is 0; a following POSTTRAN leaves it with exactly the records it posted.</td></tr>
+  <tr><td class="id">FR-12</td><td>The primary key is the 16-byte <code>TRAN-ID</code> at offset 0 and the record is 350 bytes; the cluster parameters follow the copybook.</td><td class="mono">app/cpy/CVTRA05Y.cpy:4-5, :18; app/jcl/TRANBKP.jcl:58-59</td><td>Inserting two records with the same <code>TRAN-ID</code> into the re-defined file is rejected as a duplicate key; a record longer than 350 bytes is rejected.</td></tr>
+  <tr><td class="id">FR-13</td><td>This chain does not rebuild the processing-timestamp access path. When TRANIDX runs, it defines a <code>NONUNIQUEKEY</code>, <code>UPGRADE</code> alternate index on bytes 304&ndash;329 (<code>TRAN-PROC-TS</code>) and a PATH over it, and populates it with BLDINDEX.</td><td class="mono">app/jcl/TRANIDX.jcl:25-34, :42-44, :52-54; app/cpy/CVTRA05Y.cpy:17</td><td>After TRANBKP the AIX is absent until TRANIDX (or TRANFILE) runs. After TRANIDX, a read through the path by a <code>TRAN-PROC-TS</code> value returns every record with that timestamp, duplicates included.</td></tr>
+  <tr><td class="id">FR-14</td><td>WAITSTEP pauses the chain for the number of centiseconds in columns 1&ndash;8 of its first SYSIN record (shipped value <code>00003600</code> = 36 s) and ends RC 0.</td><td class="mono">app/jcl/WAITSTEP.jcl:20-26; COBSWAIT / PROCEDURE DIVISION (app/cbl/COBSWAIT.cbl:36-38); app/asm/MVSWAIT.asm:23, :26</td><td>Elapsed time between TRANBKP end and OPENFIL start is at least 36 s; WAITSTEP ends RC 0 and reads or writes no business data.</td></tr>
+  <tr><td class="id">FR-15</td><td>After the wait, the same five CICS files are re-opened in CICSAWSA and the chain ends; OPENFIL releases nothing.</td><td class="mono">app/jcl/OPENFIL.jcl:22-30; app/scheduler/CardDemo.controlm:20-24</td><td>After OPENFIL, <code>CEMT INQ FIL</code> for all five files shows OPEN, ENABLED; the folder orders no further job.</td></tr>
+  <tr><td class="id">FR-16</td><td>The folder is ordered every calendar day of every month. Each job can be submitted until 23:00 on its order date and stays eligible for up to 7 days while it waits for its IN condition.</td><td class="mono">app/scheduler/CardDemo.controlm:4, :8, :14, :20 (DAYS="ALL", JAN..DEC="1", TIMETO="23:00", MAXWAIT="7", MAXRERUN="5")</td><td>The migrated schedule triggers the chain daily, UK bank holidays and weekends included. A job whose predecessor has not completed by 23:00 is not submitted that day and is held for up to 7 days; at most five automatic reruns.</td></tr>
+  <tr><td class="id">FR-17</td><td>No release decision between jobs depends on a numeric return code: a job that ends OK releases its successor, and a job that does not end OK stops the chain. The only RC test is the in-job COND of FR-10.</td><td class="mono">app/scheduler/CardDemo.controlm:3-25 (no ON/DO); app/jcl/TRANBKP.jcl:51</td><td>A migrated chain treats "completed" as released and any other outcome as stopped, and adds no RC-4-is-OK rule between jobs that the legacy folder does not have.</td></tr>
+  <tr><td class="id">FR-18</td><td>TRANBKP is not idempotent: a rerun after a successful copy creates another generation holding the now-empty file, which becomes <code>BKUP(0)</code> and pushes the real backup back one generation.</td><td class="mono">app/jcl/TRANBKP.jcl:29-33 (unconditional (+1))</td><td>Rerun handling is documented and tested: either the migrated backup is idempotent per order date (preferred; the deviation needs sign-off, Q-09), or the runbook forbids a rerun once STEP05R has succeeded.</td></tr>
+  <tr><td class="id">FR-19</td><td>CICS keeps no journal or recovery log for TRANSACT, so the TRANBKP generation is the only point-in-time copy of posted card transactions and must stay readable for the retention period.</td><td class="mono">app/csd/CARDDEMO.CSD:76-85 (JOURNAL(NO), RECOVERY(NONE), BACKUPTYPE(STATIC))</td><td>The migrated backup survives loss of the primary store and can restore the transaction file to its CLOSEFIL-time state for any of the last five cycles.</td></tr>
+  <tr><td class="id">FR-20</td><td>No other job may read or load the transaction file while TRANBKP runs. Between STEP05 and STEP10 the cluster does not exist, and after STEP10 it is empty.</td><td class="mono">app/jcl/TRANBKP.jcl:37-67; app/jcl/CREASTMT.JCL:45; app/jcl/CBEXPORT.jcl:55-56</td><td>No reader of the file is scheduled inside the folder (<code>app/scheduler/CardDemo.controlm:3-25</code>). A migrated design serialises readers against the backup-and-empty step, and a reader started after it reads zero records without failing.</td></tr>
+</table>
+
+<h2 id="restart">6. Restart, recovery &amp; error handling</h2>
+<h3>6.1 Return-code conventions</h3>
+<table class="fixed">
+  <colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup>
+  <tr><th>RC</th><th>Meaning</th><th>Downstream effect</th></tr>
+  <tr><td class="mono">TRANBKP STEP05R RC 0</td><td>REPRO copied every record to <code>BKUP(+1)</code> (<code>app/jcl/TRANBKP.jcl:23-33</code>).</td><td>STEP05 and STEP10 run; job ends OK; WAITSTEP released.</td></tr>
+  <tr><td class="mono">TRANBKP STEP05R RC 4</td><td>IDCAMS warning. The exact condition (for example an empty input) cannot be determined from the repo (Q-10).</td><td>STEP10's <code>COND=(4,LT)</code> is not met, so the define still runs (<code>:51</code>). The job ends MAXCC 4; Control-M releases WAITSTEP only if the site default treats RC 4 as OK (Q-02).</td></tr>
+  <tr><td class="mono">TRANBKP STEP05R RC 8&ndash;12</td><td>REPRO failed without abending (for example an open or I/O error). The step ends normally, so <code>BKUP(+1)</code> is still catalogued, possibly partial (<code>:29</code>).</td><td>STEP05 DELETE still runs (no COND, <code>:37</code>), so the transaction file is deleted. STEP10 is bypassed (<code>:51</code>). The job is assumed to end NOTOK (Q-02); the chain stops before WAITSTEP and the CICS files stay closed. Data-safety gap, Q-09.</td></tr>
+  <tr><td class="mono">TRANBKP STEP05 RC &le; 8 &rarr; 0</td><td>DELETE of a missing cluster or AIX gives IDCAMS RC 8; reset by <code>IF MAXCC LE 08 THEN SET MAXCC = 0</code> (<code>:42</code>, <code>:45</code>).</td><td>Treated as success; STEP10 runs.</td></tr>
+  <tr><td class="mono">TRANBKP STEP10 RC 0</td><td>Cluster defined (<code>:54-67</code>).</td><td>Job ends OK.</td></tr>
+  <tr><td class="mono">TRANBKP STEP10 RC 12</td><td>DEFINE failed (name still catalogued because DELETE failed, volume AWSHJ1 unavailable, no space).</td><td>Job NOTOK; transaction file absent; chain stops; CICS files stay closed.</td></tr>
+  <tr><td class="mono">WAITSTEP RC 0</td><td>Always: MVSWAIT zeroes R15 (<code>app/asm/MVSWAIT.asm:26</code>); COBSWAIT has no error path (<code>app/cbl/COBSWAIT.cbl:34-40</code>).</td><td>OPENFIL released.</td></tr>
+  <tr><td class="mono">CLOSEFIL / OPENFIL</td><td>Not defined in the repo. The SDSF step issues MODIFY commands and the JCL does not test the CEMT response (<code>app/jcl/CLOSEFIL.jcl:22-31</code>, <code>app/jcl/OPENFIL.jcl:22-31</code>).</td><td>A CEMT failure (file still open, region down) does not reach the scheduler as a bad RC (Q-06).</td></tr>
+</table>
+<h3>6.2 Abends</h3>
+<table class="fixed">
+  <colgroup><col style="width:20%"><col style="width:16%"><col style="width:30%"><col style="width:34%"></colgroup>
+  <tr><th>Abend</th><th>Job / Program</th><th>Meaning</th><th>Recovery</th></tr>
+  <tr><td class="mono">JCL error / allocation failure on PRC001.FILEOUT</td><td class="mono">TRANBKP STEP05R</td><td>GDG base <code>AWS.M2.CARDDEMO.TRANSACT.BKUP</code> not defined, or <code>(+1)</code> cannot be catalogued (<code>app/jcl/TRANBKP.jcl:29-33</code>).</td><td>Run <code>app/jcl/DEFGDGB.jcl</code> (STEP05, <code>:21-29</code>), then rerun TRANBKP from the top. A JCL error stops the job before STEP05, so nothing has been deleted.</td></tr>
+  <tr><td class="mono">IDCAMS open failure on FILEIN (RC 12)</td><td class="mono">TRANBKP STEP05R</td><td>File still open to CICS (CLOSEFIL had no effect) or cluster missing.</td><td>Confirm <code>CEMT INQ FIL(TRANSACT)</code> is CLOSED. Because STEP05 still runs (<code>:37</code>), check with LISTCAT whether the cluster was deleted; if so, restore from the last good generation (6.3) before rerunning.</td></tr>
+  <tr><td class="mono">S806 (module not found)</td><td class="mono">WAITSTEP (COBSWAIT)</td><td>STEPLIB <code>AWS.M2.CARDDEMO.LOADLIB</code> is missing COBSWAIT or MVSWAIT (<code>app/jcl/WAITSTEP.jcl:22-23</code>).</td><td>Rebuild or relink and rerun WAITSTEP. Nothing to back out.</td></tr>
+  <tr><td class="mono">None defined</td><td class="mono">CLOSEFIL, OPENFIL</td><td>SDSF batch returns to the scheduler whatever the command outcome; no abend code is defined in the repo.</td><td>Cards Operations checks file state with <code>CEMT INQ FIL</code> and reruns the job; both jobs can be rerun safely.</td></tr>
+</table>
+<h3>6.3 Restart / checkpoint semantics</h3>
+<p>There is no checkpoint and no commit interval: every step is one IDCAMS or SDSF invocation that either completes or does not. These restart rules follow from the JCL:</p>
+<ul class="tight">
+  <li>CLOSEFIL, WAITSTEP and OPENFIL can be rerun at any time without side effects (<code>app/jcl/CLOSEFIL.jcl:26-30</code>, <code>app/jcl/WAITSTEP.jcl:22-26</code>, <code>app/jcl/OPENFIL.jcl:26-30</code>).</li>
+  <li>If STEP05R abended, its new generation is deleted (third DISP parameter <code>DELETE</code>, <code>app/jcl/TRANBKP.jcl:29</code>) and the job stops, so TRANBKP can be rerun from the top. If STEP05R ended RC 8&ndash;12 without abending, STEP05 has already deleted the file: check with LISTCAT and restore before any rerun.</li>
+  <li>If TRANBKP failed in STEP10, restart at STEP10 only: the backup generation exists and the file is already gone. A rerun from the top would REPRO a missing or empty cluster and use up a generation (FR-18).</li>
+  <li>Control-M allows <code>MAXRERUN="5"</code> and <code>MAXWAIT="7"</code> (<code>app/scheduler/CardDemo.controlm:8</code>) but defines no DO RERUN action, and the JCL has no <code>RESTART=</code> parameter, so a step-level restart is a Cards Operations action.</li>
+  <li><strong>Restore:</strong> the recovery copy is the newest good generation, normally <code>TRANSACT.BKUP(0)</code>, but not if a failed run catalogued a partial generation or TRANREPT has written one since (Q-05). Sequence: DEFINE CLUSTER as in <code>app/jcl/TRANBKP.jcl:54-67</code> &rarr; REPRO from the generation (as in <code>app/jcl/COMBTRAN.jcl:41-48</code>) &rarr; TRANIDX (<code>app/jcl/TRANIDX.jcl:22-54</code>). The repo has no backout job.</li>
+</ul>
+
+<h2 id="nfr">7. Non-functional requirements</h2>
+<table class="fixed">
+  <colgroup><col style="width:9%"><col style="width:20%"><col style="width:71%"></colgroup>
+  <tr><th class="id">ID</th><th>Category</th><th>Requirement</th></tr>
+  <tr><td class="id">NFR-01</td><td>Window</td><td>Each job can be submitted from folder order until 23:00 on its order date (<code>TIMETO="23:00"</code>, no TIMEFROM; <code>app/scheduler/CardDemo.controlm:4</code>). TIMETO limits submission, not completion; the repo sets no completion deadline or earliest start. Card Account Servicing and Cards Operations should set one that keeps the colleague outage outside UK servicing hours (Q-07).</td></tr>
+  <tr><td class="id">NFR-02</td><td>Availability / operational resilience (FCA PS21/3, PRA SS1/21)</td><td>Colleague card servicing (account, card and transaction views, colleague sign-on via USRSEC) is unavailable from CLOSEFIL start to OPENFIL end, including the fixed 36 s wait (<code>app/jcl/WAITSTEP.jcl:26</code>). If "service my credit card" is an important business service (assumption, A-05), this planned outage, plus the worst case of a stopped chain with the files left closed (6.1), must be measured against its impact tolerance and covered by mapping and scenario testing. A target with one shared database (boundary B-15, <code>WaitStepJobConfiguration.java:31-32</code>) has no quiesce and removes the planned outage.</td></tr>
+  <tr><td class="id">NFR-03</td><td>Volume</td><td>Backup generation <code>SPACE=(CYL,(1,1),RLSE)</code>; transaction file <code>CYLINDERS(1 5)</code> on <code>VOLUMES(AWSHJ1)</code> (<code>app/jcl/TRANBKP.jcl:32</code>, <code>:55-56</code>). Daily HSBC UK card transaction volume is not in the repo and must be estimated before migration (Q-07).</td></tr>
+  <tr><td class="id">NFR-04</td><td>Retention (FCA SYSC 9 record-keeping)</td><td>Five generations of the backup (<code>app/jcl/DEFGDGB.jcl:26</code>). TRANREPT writes to the same GDG, so retention in days is shorter on days a report runs (Q-05). The GDG is an operational recovery point, not a record of account: the multi-year retention of card transaction history that SYSC 9, CCA 1974 statement evidence and CONC 6.7 persistent-debt reviews (18-month look-back) rely on must be met elsewhere, under HSBC UK's records-retention policy (Q-11).</td></tr>
+  <tr><td class="id">NFR-05</td><td>Resilience</td><td>Scheduler tolerances <code>MAXWAIT="7"</code>, <code>MAXRERUN="5"</code>, <code>AUTOARCH="1"</code>, <code>CRITICAL="0"</code> (<code>app/scheduler/CardDemo.controlm:4</code>). A TRANBKP rerun must respect FR-18. The migrated backup must be restorable within the recovery time agreed with Operational Resilience (not defined in the repo).</td></tr>
+  <tr><td class="id">NFR-06</td><td>Throughput</td><td>Not defined in the repo. The copy is a sequential REPRO of the whole file; there is no partial or incremental backup.</td></tr>
+  <tr><td class="id">NFR-07</td><td>Data protection (PCI DSS v4.0 Req 3; UK GDPR / DPA 2018)</td><td>Every backup generation holds the full card number <code>TRAN-CARD-NUM X(16)</code> in clear (<code>app/cpy/CVTRA05Y.cpy:15</code>). The target must render the PAN unreadable in every backup copy (PCI DSS Req 3.5.1) and keep backups no longer than the documented retention, with secure deletion (Req 3.2.1). Through CARDXREF the card number identifies a WPB personal customer, so the backups are personal data: storage limitation (UK GDPR Art. 5(1)(e)) and security of processing (Art. 32) apply, and data-subject erasure handling must cover backup copies or record why they are exempt (Data Privacy Office, Q-12).</td></tr>
+  <tr><td class="id">NFR-08</td><td>Third-party hosting (PRA SS2/21; ring-fencing)</td><td>If the migrated backup store is hosted by a cloud provider, the arrangement is a material outsourcing assessment under PRA SS2/21, and backup copies of HSBC UK Bank plc customer data must stay within the ring-fenced bank's control (assumption, A-06).</td></tr>
+</table>
+
+<h2 id="interfaces">8. Interfaces &amp; data layouts</h2>
+<table class="fixed">
+  <colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup>
+  <tr><th>Interface</th><th>Layout (copybook)</th><th>Producer</th><th>Consumer</th></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS</td><td><code>app/cpy/CVTRA05Y.cpy:4-18</code> (<code>TRAN-RECORD</code>, 350 bytes, key <code>TRAN-ID X(16)</code> at 0)</td><td>POSTTRAN / CBTRN02C (<code>app/jcl/POSTTRAN.jcl:28-29</code>), COMBTRAN STEP10 (<code>app/jcl/COMBTRAN.jcl:41-48</code>), TRANFILE (<code>app/jcl/TRANFILE.jcl:67-74</code>)</td><td>TRANBKP STEP05R (<code>app/jcl/TRANBKP.jcl:26-27</code>); CICS <code>FILE(TRANSACT)</code>; CREASTMT (<code>app/jcl/CREASTMT.JCL:45</code>); TRANREPT (<code>app/jcl/TRANREPT.jcl:26-27</code>); CBEXPORT (<code>app/jcl/CBEXPORT.jcl:55-56</code>)</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.BKUP(+1) / (0)</td><td><code>app/cpy/CVTRA05Y.cpy:4-18</code> (same 350-byte image, FB, no header or trailer)</td><td>TRANBKP STEP05R (<code>app/jcl/TRANBKP.jcl:29-33</code>); TRANREPT STEP05R (<code>app/jcl/TRANREPT.jcl:29-33</code>)</td><td>COMBTRAN SORTIN (<code>app/jcl/COMBTRAN.jcl:23-24</code>); TRANREPT SORTIN (<code>app/jcl/TRANREPT.jcl:38-39</code>)</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX.PATH</td><td>Alternate key <code>TRAN-PROC-TS X(26)</code> at 304 (<code>app/cpy/CVTRA05Y.cpy:17</code>); AIX <code>KEYS(26 304) NONUNIQUEKEY</code> (<code>app/jcl/TRANIDX.jcl:27-28</code>)</td><td>TRANIDX STEP20&ndash;30 (<code>app/jcl/TRANIDX.jcl:22-54</code>); TRANFILE (<code>app/jcl/TRANFILE.jcl:82-111</code>)</td><td>No consumer found in <code>app/</code>: no JCL DD or CSD FILE uses the path (Q-06).</td></tr>
+  <tr><td class="mono">REPROC SYSIN (CNTL member REPROCT)</td><td><code>app/ctl/REPROCT.ctl:15</code></td><td>Control library <code>AWS.M2.CARDDEMO.CNTL</code> (<code>app/jcl/TRANBKP.jcl:24</code>)</td><td>REPROC PRC001 (<code>app/proc/REPROC.prc:27-28</code>)</td></tr>
+  <tr><td class="mono">WAITSTEP SYSIN</td><td>1 record; columns 1&ndash;8 numeric centiseconds, the rest is commentary (<code>app/cbl/COBSWAIT.cbl:31</code>; <code>app/jcl/WAITSTEP.jcl:26</code>)</td><td>In-stream JCL (<code>app/jcl/WAITSTEP.jcl:25-26</code>)</td><td>COBSWAIT <code>ACCEPT ... FROM SYSIN</code> (<code>app/cbl/COBSWAIT.cbl:36</code>)</td></tr>
+  <tr><td class="mono">MVSWAIT parameter</td><td>One fullword binary, <code>PIC 9(8) COMP</code> (<code>app/cbl/COBSWAIT.cbl:30</code>)</td><td>COBSWAIT <code>CALL 'MVSWAIT' USING</code> (<code>app/cbl/COBSWAIT.cbl:38</code>)</td><td>MVSWAIT <code>L 5,0(1)</code> / <code>L 1,0(5)</code> (<code>app/asm/MVSWAIT.asm:20-21</code>)</td></tr>
+  <tr><td class="mono">CEMT command strings</td><td><code>'CEMT SET FIL(xxxxxxxx ) CLO|OPE'</code>, file name followed by a blank (<code>app/jcl/CLOSEFIL.jcl:26-30</code>)</td><td>CLOSEFIL / OPENFIL ISFIN</td><td>CICS region CICSAWSA via MVS MODIFY</td></tr>
+</table>
+
+<h2 id="security">9. Security &amp; access</h2>
+<table class="fixed">
+  <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Job owner / RACF identity</td><td><span class="mono">RUN_AS="xuemingh"</span>, <span class="mono">CREATED_BY="XUEMINGH"</span> in Control-M (<code>app/scheduler/CardDemo.controlm:4</code>, <code>:8</code>, <code>:14</code>, <code>:20</code>), a personal ID. CA-7 shows <code>OWNER= *NONE*</code> for its SCHID=030 jobs (<code>app/scheduler/CardDemo.ca7:35</code>, <code>:116</code>, <code>:143</code>). JOB cards use <code>NOTIFY=&amp;SYSUID</code> with no <code>USER=</code> (<code>app/jcl/TRANBKP.jcl:1-2</code>). Dataset RACF profiles are not in the repo. Target: a non-personal batch service ID owned by WPB Cards Technology &ndash; Batch Services, with profiles set by Cybersecurity &ndash; Identity &amp; Access Management (RACF) (A-02, Q-07).</td></tr>
+  <tr><td>Operator authority</td><td>CLOSEFIL and OPENFIL need authority to issue MVS MODIFY to CICSAWSA from SDSF batch (<code>app/jcl/CLOSEFIL.jcl:22-26</code>); the profile that grants it is not in the repo. Cybersecurity &ndash; IAM should confirm it is restricted to the batch service ID.</td></tr>
+  <tr><td>Sensitive data handled</td><td>Full card number (PAN) <code>TRAN-CARD-NUM X(16)</code>, transaction descriptions, merchant name, city and postcode, and GBP amounts (<code>app/cpy/CVTRA05Y.cpy:9-15</code>) are copied in clear to every <code>TRANSACT.BKUP</code> generation. Five generations are kept, and other jobs read them <code>DISP=SHR</code> (<code>app/jcl/COMBTRAN.jcl:23</code>). No CVV or card security code is in the record. Through CARDXREF the PAN identifies the WPB personal customer, so the backup holds personal data.</td></tr>
+  <tr><td>Regulatory obligations</td><td>
+    <ul class="tight">
+      <li><strong>PCI DSS v4.0</strong>: PAN at rest in every backup generation must be unreadable (Req 3.5.1) and kept no longer than the documented retention (Req 3.2.1); access to the GDG and the CNTL library is restricted to need-to-know (Req 7) (NFR-07).</li>
+      <li><strong>UK GDPR and DPA 2018</strong>: storage limitation (Art. 5(1)(e)) and security of processing (Art. 32) for backup copies; the Data Privacy Office to confirm how erasure requests treat backups (Q-12).</li>
+      <li><strong>FCA SYSC 9</strong>: five generations is an operational recovery point, not the record-keeping store (NFR-04, Q-11).</li>
+      <li><strong>Consumer Credit Act 1974 s.78 and FCA CONC</strong>: statements (CREASTMT) and interest (COMBTRAN) are built from the transaction file this chain backs up and empties. A lost or stale backup can make a statement or interest charge wrong; the backup is the evidence for rebuilding the file. CONC 6.7 persistent-debt reviews need longer history than five days (Q-11).</li>
+      <li><strong>FCA PRIN 2A (Consumer Duty)</strong>: the planned outage and a chain left with files closed affect how fast colleagues can support customers (consumer support outcome) (NFR-02).</li>
+      <li><strong>FCA PS21/3 and PRA SS1/21</strong>: impact tolerance and scenario testing for the card servicing important business service (NFR-02, A-05).</li>
+      <li><strong>PRA SS2/21 and ring-fencing</strong>: apply to the target hosting of backup copies (NFR-08, A-06).</li>
+      <li><strong>SM&amp;CR</strong>: accountability for the operational resilience of this service sits with the SMF holder named by Operational Resilience (assumption, A-07).</li>
+      <li><strong>Payment Services Regulations 2017</strong>: not engaged directly; the chain copies payment records but does not execute or authorise any payment.</li>
+    </ul>
+  </td></tr>
+</table>
+
+<h2 id="target">10. Target-state mapping</h2>
+<p>Verified against <code>devin/carddemo-integration</code> at <code>4c30a06</code>. The registered Spring Batch jobs (<code>new JobBuilder(</code>) on that branch include <code>WAITSTEP</code>, <code>POSTTRAN</code>, <code>COMBTRAN</code> and <code>TRANREPT</code>, but no <code>TRANBKP</code>, <code>CLOSEFIL</code> or <code>OPENFIL</code>.</p>
+<table class="fixed">
+  <colgroup><col style="width:20%"><col style="width:13%"><col style="width:40%"><col style="width:27%"></colgroup>
+  <tr><th>Legacy asset</th><th>Disposition</th><th>Target component</th><th>Test evidence</th></tr>
+  <tr><td class="mono">CLOSEFIL (app/jcl/CLOSEFIL.jcl), SDSF</td><td>Retire</td><td>No job registered. The target has one shared database and no CICS file to quiesce (boundary B-15; FR-OC-20 in <code>docs/migration/streams/OperationsChain/OperationsChain_functional_requirement.md:41</code>).</td><td><code>migration/carddemo/backend/src/test/java/com/carddemo/batch/operations/FileControlJobsRemovedTest.java:28</code> (<code>noFileOpenOrCloseJobExistsInTheTarget</code>)</td></tr>
+  <tr><td class="mono">OPENFIL (app/jcl/OPENFIL.jcl), SDSF</td><td>Retire</td><td>As CLOSEFIL.</td><td><code>FileControlJobsRemovedTest.java</code> (same test)</td></tr>
+  <tr><td class="mono">TRANBKP STEP05R: copy to TRANSACT.BKUP(+1)</td><td>Rewrite &mdash; not yet migrated</td><td><strong>Not yet migrated</strong> on the integration branch. Deferred as an operational database task in <code>docs/migration/streams/DailyTransactionPosting/DailyTransactionPosting_migration_plan.md:123-125</code>. Open, unmerged <a href="https://github.com/choikh0423/aws-mainframe-modernization-carddemo/pull/70">PR #70</a> proposes a Spring Batch job <code>TRANBKP</code> (<code>TransactionBackupJobConfiguration</code>, steps STEP05R / STEP05) writing <code>TRANSACT.BKUP.G&lt;nnnn&gt;V00</code> files, plus a <code>DAILYTRN</code> chain job; neither exists on the integration branch.</td><td>None on the integration branch.</td></tr>
+  <tr><td class="mono">TRANBKP STEP05 / STEP10: empty and re-define the file</td><td>Rewrite (effect only)</td><td><code>migration/carddemo/backend/src/main/java/com/carddemo/batch/posttran/TransactionMasterInitializer.java:37-46</code>: POSTTRAN <code>beforeStep</code> calls <code>deleteAllInBatch</code> on <code>transactions</code>, once per job instance. Table <code>transactions</code> in <code>db/migration/V1__baseline_carddemo_estate.sql</code> (<code>id VARCHAR(16)</code> primary key = <code>KEYS(16 0)</code>).</td><td><code>PostTranJobIntegrationTest.java:256</code> (<code>emptiesTheTransactionMasterBeforePosting</code>), <code>:289</code> (<code>restartsFromTheLastCommittedChunk</code>)</td></tr>
+  <tr><td class="mono">TRANIDX (app/jcl/TRANIDX.jcl): AIX on TRAN-PROC-TS</td><td>Rewrite</td><td><code>migration/carddemo/backend/src/main/resources/db/migration/V1100__posttran_transaction_proc_ts_index.sql:8</code> (<code>idx_transactions_proc_ts</code>, non-unique, maintained by the database = UPGRADE).</td><td><code>PostTranJobIntegrationTest.java:277</code> (<code>indexesPostedTransactionsByProcessingTimestamp</code>)</td></tr>
+  <tr><td class="mono">WAITSTEP (app/jcl/WAITSTEP.jcl), COBSWAIT</td><td>Rewrite</td><td><code>migration/carddemo/backend/src/main/java/com/carddemo/batch/operations/WaitStepJobConfiguration.java</code> (job <code>WAITSTEP</code>, step <code>WAIT</code>), <code>WaitControlCard.java</code>; default card <code>src/main/resources/ctl/WAITSTEP.sysin</code> = <code>00003600      VALUE IN CENTISECONDS</code>.</td><td><code>WaitStepJobTest.java:40</code>, <code>:63</code>; <code>WaitControlCardTest.java</code></td></tr>
+  <tr><td class="mono">MVSWAIT (app/asm/MVSWAIT.asm), ASMWAIT macro</td><td>Retire</td><td>Replaced by a timed wait in <code>WaitStepJobConfiguration.java</code> (boundary B-04, <code>WaitStepJobConfiguration.java:26</code>; <code>docs/migration/CardDemo_inventory.md:196</code>).</td><td><code>WaitStepJobTest.java:40</code> (<code>waitsForTheRequestedNumberOfCentisecondsAndCompletes</code>)</td></tr>
+  <tr><td class="mono">Control-M folder DAILY-TransactionBackup (ordering)</td><td>Rewrite (contract only)</td><td><code>migration/carddemo/backend/src/main/java/com/carddemo/batch/operations/OperationsChainSchedule.java:30-36</code> (three <code>JobTrigger</code> edges) and <code>docs/migration/streams/OperationsChain/OperationsChain_orchestration_contract.md:28-34</code>. No scheduler is built (boundary B-14, <code>OperationsChainSchedule.java:6</code>); jobs signal exit code 0 (completed) / 12 (failed) (<code>OperationsChainSchedule.java:8-9</code>, <code>BatchJobLauncher.java:46</code>).</td><td><code>OperationsChainScheduleTest.java:41</code> (<code>controlMGraphMatchesTheFolderDefinitions</code>), <code>:61</code> (<code>contractDocumentListsEveryTrigger</code>)</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANSACT.BKUP GDG (app/jcl/DEFGDGB.jcl)</td><td>Rewrite &mdash; not yet migrated for TRANBKP</td><td>Target rule: GDG <code>(+1)</code> generations become date- or sequence-suffixed files under <code>carddemo.batch.data-dir</code> (<code>docs/migration/CardDemo_target_state.md:100</code>). So far only TRANREPT applies it (<code>TranReportFiles.java:42-43</code> writes <code>TRANSACT.BKUP.G&lt;job execution id&gt;</code>). COMBTRAN reads the <code>transactions</code> table instead of <code>BKUP(0)</code> (<code>CombineTransactionsTasklet.java</code>).</td><td><code>CombineTransactionsJobIntegrationTest.java</code> (COMBTRAN side only)</td></tr>
+  <tr><td class="mono">REPROC (app/proc/REPROC.prc), REPROCT (app/ctl/REPROCT.ctl)</td><td>Retire</td><td>No IDCAMS is ported (<code>DailyTransactionPosting_migration_plan.md:54</code>); REPRO becomes a reader/writer step where a job needs it.</td><td>n/a</td></tr>
+  <tr><td class="mono">CICS FILE(TRANSACT) and the other four file definitions (app/csd/CARDDEMO.CSD)</td><td>Retire</td><td>No CICS; JPA entities over the shared tables (online streams).</td><td>Covered by the online stream tests; out of scope here.</td></tr>
+</table>
+
+<h2 id="open">11. Assumptions, technical debt &amp; open questions</h2>
+<table class="fixed">
+  <colgroup><col style="width:7%"><col style="width:12%"><col style="width:51%"><col style="width:20%"><col style="width:10%"></colgroup>
+  <tr><th class="id">ID</th><th>Type</th><th>Description</th><th>Owner</th><th>Status</th></tr>
+  <tr><td class="id">A-01</td><td>Assumption</td><td>Entity mapping: CUSTDATA = WPB personal customer; ACCTDATA = credit card account (credit limit, current balance, statement cycle); CARDDATA = card plastic / PAN; CARDXREF = card-to-account-to-customer link; TRANSACT = card transactions (purchases, cash advances, payments, fees, interest); transaction types and categories = HSBC UK transaction codes and balance categories; amounts in GBP. CardDemo is demo software and the mapping is illustrative.</td><td>Card Account Servicing</td><td>Open</td></tr>
+  <tr><td class="id">A-02</td><td>Assumption</td><td>Owner team names are assumed: WPB Cards Technology &ndash; Batch Services (job owner); Cards Operations (run and support); Card Account Servicing (business owner); Cards Finance &amp; Regulatory Reporting; Cybersecurity &ndash; Identity &amp; Access Management (RACF); Data Privacy Office; Operational Resilience.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">A-03</td><td>Assumption</td><td>The regulatory mapping in sections 7 and 9 is drafted from the customer profile, not from the source, and needs confirmation by HSBC UK Compliance.</td><td>Card Account Servicing</td><td>Open</td></tr>
+  <tr><td class="id">A-04</td><td>Assumption</td><td>Section 10 reflects <code>devin/carddemo-integration</code> at <code>4c30a06</code>. If PR #70 merges, the TRANBKP copy row moves from "not yet migrated" to migrated and needs its test evidence added.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">A-05</td><td>Assumption</td><td>Colleague card servicing ("service my credit card") is treated as an HSBC UK important business service under PS21/3 / SS1/21, with criticality proposed as High. Neither is stated in the source (Control-M <code>CRITICAL="0"</code>).</td><td>Operational Resilience</td><td>Open</td></tr>
+  <tr><td class="id">A-06</td><td>Assumption</td><td>The target may host the backup store with a cloud provider, which would bring PRA SS2/21 and ring-fencing data-location controls into scope.</td><td>Operational Resilience</td><td>Open</td></tr>
+  <tr><td class="id">A-07</td><td>Assumption</td><td>The accountable SMF for this service under SM&amp;CR is to be named by Operational Resilience; no owner is recorded in the source.</td><td>Operational Resilience</td><td>Open</td></tr>
+  <tr><td class="id">Q-01</td><td>Question</td><td>Reconciliation with DailyTransactionPosting: the schedulers disagree. CA-7 SCHID=030 is CLOSEFIL &rarr; CBPAUP0J &rarr; POSTTRAN &rarr; WAITSTEP &rarr; OPENFIL, with no TRANBKP (<code>app/scheduler/CardDemo.ca7:43</code>, <code>:70</code>, <code>:97</code>, <code>:124</code>, <code>:138</code>). Control-M DAILY-TransactionBackup is CLOSEFIL &rarr; TRANBKP &rarr; WAITSTEP &rarr; OPENFIL, with no POSTTRAN (<code>app/scheduler/CardDemo.controlm:3-25</code>). The developer scripts use other orders: <code>scripts/run_posting.sh:13-34</code> runs TRANBKP before POSTTRAN, and <code>scripts/run_interest_calc.sh:15-34</code> runs it between INTCALC and COMBTRAN. Which scheduler is the production source of truth, and must TRANBKP finish before POSTTRAN on the same business day? Nothing in either scheduler orders the two folders.</td><td>WPB Cards Technology &ndash; Batch Services / Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-02</td><td>Assumption</td><td>Control-M "ended OK" is assumed to be the site default, because the export has no ON/DO or MAXRC. The repo cannot show whether TRANBKP ending MAXCC 4 counts as OK, or RC 8 as NOTOK, in production.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-03</td><td>Question</td><td>The GDG definition and the sample catalogue disagree: <code>app/jcl/DEFGDGB.jcl:27</code> says <code>SCRATCH</code>, but <code>app/catlg/LISTCAT.txt:1637</code> shows <code>NOSCRATCH NOEMPTY</code>, and rolled-off generations are still catalogued (<code>G0001V00 STATUS ROLLED-OFF</code>, <code>LISTCAT.txt:1733-1739</code>). Which attribute holds in production decides whether a rolled-off backup holding PANs is physically deleted (NFR-07).</td><td>Cybersecurity &ndash; IAM / Data Privacy Office</td><td>Open</td></tr>
+  <tr><td class="id">Q-04</td><td>Debt</td><td>TRANBKP deletes the alternate index (<code>app/jcl/TRANBKP.jcl:43-44</code>), but neither scheduler rebuilds it. TRANIDX is run by hand: the README places it after CREASTMT (<code>README.md:230</code>), and only developer scripts submit it (<code>scripts/run_posting.sh:30</code>). In the target it is a permanent index (V1100).</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-05</td><td>Debt</td><td>TRANBKP and TRANREPT (<code>app/jcl/TRANREPT.jcl:29-33</code>) both write <code>TRANSACT.BKUP(+1)</code>, and COMBTRAN reads <code>(0)</code> (<code>app/jcl/COMBTRAN.jcl:23-24</code>). With <code>LIMIT(5)</code>, report runs shorten daily retention, and month-end interest may read a TRANREPT unload instead of the TRANBKP copy. Separate the two in the target or document the sharing.</td><td>Cards Finance &amp; Regulatory Reporting / Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-06</td><td>Debt</td><td>CLOSEFIL and OPENFIL do not check the CEMT result (<code>app/jcl/CLOSEFIL.jcl:22-31</code>). <code>CXACAIX</code> is the CARDXREF path, not TRANSACT's (<code>app/csd/CARDDEMO.CSD:63-65</code>). <code>TRANSACT.VSAM.AIX.PATH</code> has no CSD FILE entry and no JCL consumer in <code>app/</code>; it appears only in TRANIDX, TRANFILE and <code>LISTCAT.txt:3541</code>.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-07</td><td>Question</td><td>Not defined in the repo: earliest start and completion deadline (only TIMETO 23:00); the RACF owner and dataset profiles (CA-7 <code>OWNER= *NONE*</code>; Control-M RUN_AS <code>xuemingh</code> is a personal ID); daily card transaction volume; whether <code>VOLUMES(AWSHJ1)</code> is a production volume.</td><td>Cards Operations / Cybersecurity &ndash; IAM</td><td>Open</td></tr>
+  <tr><td class="id">Q-08</td><td>Debt</td><td>Existing migration artefacts cite stale line numbers: <code>TRANBKP.jcl:68-78</code>, <code>:82-113</code> and <code>TRANIDX.jcl:173-182</code> (<code>docs/migration/streams/DailyTransactionPosting/DailyTransactionPosting_analysis.md:44-48</code>), <code>TRANBKP.jcl:68-113</code> (<code>TransactionMasterInitializer.java:15</code>) and <code>TRANIDX.jcl (lines 173-182)</code> (<code>V1100__posttran_transaction_proc_ts_index.sql:3</code>). The files are 71 and 58 lines long; the correct ranges are <code>TRANBKP.jcl:23-67</code> and <code>TRANIDX.jcl:22-54</code>.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td class="id">Q-09</td><td>Debt</td><td>Data-safety gap: STEP05 DELETE has no COND (<code>app/jcl/TRANBKP.jcl:37</code>). If REPRO fails with RC 8&ndash;12 without abending, a partial or empty <code>BKUP(+1)</code> is still catalogued (<code>:29</code>) and STEP05 then deletes the transaction file. A migrated backup should be transactional (copy and empty succeed or fail together) and idempotent per order date (FR-18). PR #70 runs STEP05 only after STEP05R completes; this deliberately changes legacy behaviour and needs sign-off from Card Account Servicing and Operational Resilience.</td><td>Card Account Servicing / Operational Resilience</td><td>Open</td></tr>
+  <tr><td class="id">Q-10</td><td>Question</td><td>What happens when the transaction file is empty at TRANBKP time (a second run in a day, or no posting since the last backup)? The repo cannot show the IDCAMS REPRO return code for an empty KSDS, and that RC decides whether STEP10 runs. Needs a test on the reference environment.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-11</td><td>Question</td><td>Where is posted card transaction history kept for SYSC 9 record-keeping, CCA 1974 statement evidence, CONC 6.7 persistent-debt reviews and Cards Finance reconciliation, given that this chain keeps only five generations? Confirm the archive owner before the target retires the GDG. No feed from this file to a general ledger exists in the repo.</td><td>Cards Finance &amp; Regulatory Reporting</td><td>Open</td></tr>
+  <tr><td class="id">Q-12</td><td>Question</td><td>How do UK GDPR erasure and retention rules apply to backup generations holding PAN-linked personal data, and what retention period should the target set (NFR-07)?</td><td>Data Privacy Office</td><td>Open</td></tr>
+  <tr><td class="id">Q-13</td><td>Assumption</td><td>The legacy source does not say why WAITSTEP waits 36 s. The target's <code>WaitStepJobConfiguration.java:28-31</code> says it gives CICS time to complete the CLOSE, but in this folder it runs after TRANBKP and before OPENFIL. Nothing here depends on the value beyond FR-14.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td class="id">Q-14</td><td>Debt</td><td>The README is wrong about this chain. It lists CLOSEFIL and OPENFIL as <code>IEFBR14</code> (<code>README.md:313</code>, <code>:318</code>), but the JCL runs <code>PGM=SDSF</code> (<code>app/jcl/CLOSEFIL.jcl:22</code>, <code>app/jcl/OPENFIL.jcl:22</code>). It describes TRANBKP three ways: "Creates Transaction database" (<code>README.md:218</code>), "Backup Transaction database" (<code>:227</code>) and "Refresh Transaction Master" (<code>:315</code>). The index lists the chain's programs as IDCAMS and COBSWAIT; SDSF is a third utility.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+</table>
+
+<footer>
+  <div class="legal">
+    Functional Requirement Document &mdash; aws-mainframe-modernization-carddemo, DailyTransactionBackup. Part of the HSBC UK CardDemo batch-chain FRD set (<a href="index.html">index</a>). Sources: <code>devin/carddemo-integration</code> at <code>4c30a06</code>.<br>
+    Classification: INTERNAL. &copy; HSBC UK Bank plc. For internal use only.
+  </div>
+  <div class="brand">
+    <svg viewBox="0 0 400 200" role="img" aria-label="HSBC">
+      <polygon points="0,100 100,0 100,200" fill="#db0011"/>
+      <polygon points="400,100 300,0 300,200" fill="#db0011"/>
+      <polygon points="100,0 300,0 200,100" fill="#db0011"/>
+      <polygon points="100,200 300,200 200,100" fill="#db0011"/>
+      <polygon points="100,0 200,100 100,200" fill="#ffffff"/>
+      <polygon points="300,0 200,100 300,200" fill="#ffffff"/>
+    </svg>
+    <span class="wordmark">HSBC UK</span>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
