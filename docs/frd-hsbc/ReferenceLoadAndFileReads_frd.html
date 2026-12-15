@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSBC UK — FRD — ReferenceLoadAndFileReads</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.mermaid) {
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          primaryColor: "#ffffff", primaryBorderColor: "#db0011", primaryTextColor: "#000000",
+          lineColor: "#333333", fontFamily: "Univers Next for HSBC, Arial, Helvetica, sans-serif"
+        }
+      });
+    }
+  });
+</script>
+<style>
+  :root {
+    --hsbc-red: #db0011; --hsbc-red-dark: #af000d; --black: #000000;
+    --ink: #333333; --muted: #767676; --line: #d7d8d6; --bg: #ffffff;
+    --panel: #f3f3f3; --panel-2: #ededed;
+    --warn-bg: #fbe9ea; --warn-line: #db0011;
+    --tag-batch: #000000; --tag-online: #00847f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Univers Next for HSBC", "Univers", Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+  a { color: var(--hsbc-red); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Brand bar */
+  .brand-bar { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .brand-bar .inner { max-width: 1080px; margin: 0 auto; padding: 14px 40px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { height: 28px; width: auto; display: block; }
+  .brand .wordmark { font-weight: 700; font-size: 1.35em; letter-spacing: 0.02em; color: var(--black); line-height: 1; }
+  .brand .division { border-left: 1px solid var(--line); padding-left: 12px; margin-left: 4px; font-size: 0.82em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .classification { font-size: 0.72em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hsbc-red); border: 1px solid var(--hsbc-red); padding: 3px 10px; }
+  .red-rule { height: 4px; background: var(--hsbc-red); }
+
+  .page { max-width: 1080px; margin: 0 auto; padding: 32px 40px 80px; }
+
+  header.doc-head { padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .doc-kicker { font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.12em; color: var(--hsbc-red); font-weight: 700; margin-bottom: 8px; }
+  h1 { font-size: 2em; font-weight: 300; margin: 0 0 6px; color: var(--black); letter-spacing: -0.01em; }
+  h1 strong { font-weight: 700; }
+  h2 { font-size: 1.25em; font-weight: 700; margin: 44px 0 12px; padding: 0 0 6px 14px; border-left: 4px solid var(--hsbc-red); border-bottom: 1px solid var(--line); color: var(--black); }
+  h3 { font-size: 1.02em; font-weight: 700; margin: 24px 0 8px; color: var(--black); }
+  .subtitle { color: var(--muted); font-size: 0.98em; }
+
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 0; color: #fff; font-size: 0.5em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; vertical-align: middle; position: relative; top: -4px; }
+  .tag.batch { background: var(--tag-batch); }
+  .tag.online { background: var(--tag-online); }
+
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92em; }
+  th, td { border: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--black); color: #fff; font-weight: 700; font-size: 0.85em; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 2px solid var(--hsbc-red); }
+  tr:nth-child(even) td { background: var(--panel); }
+  code, .mono { font-family: "Consolas", "Menlo", monospace; font-size: 0.93em; background: var(--panel-2); padding: 1px 4px; border-radius: 0; color: var(--black); }
+
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 16px 0; }
+  .meta-grid .cell { background: var(--panel); border-top: 3px solid var(--hsbc-red); padding: 10px 12px; }
+  .meta-grid .cell .k { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .meta-grid .cell .v { font-weight: 700; color: var(--black); }
+
+  .note { background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: 10px 14px; margin: 14px 0; font-size: 0.92em; color: var(--black); }
+  .diagram { background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--hsbc-red); padding: 16px; overflow-x: auto; }
+
+  nav.toc { background: var(--panel); border-left: 4px solid var(--black); padding: 12px 20px; font-size: 0.92em; }
+  nav.toc strong { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em; color: var(--black); }
+  nav.toc ol { margin: 6px 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc li { break-inside: avoid; }
+  nav.toc a { color: var(--ink); }
+  nav.toc a:hover { color: var(--hsbc-red); }
+
+  footer { margin-top: 60px; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 0.82em; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  footer .legal { max-width: 70%; }
+  footer .brand svg { height: 18px; }
+  footer .brand .wordmark { font-size: 0.95em; }
+
+  @media print {
+    .page { padding: 0 0 40px; }
+    h2 { break-after: avoid; }
+    table, .diagram, .note { break-inside: avoid; }
+  }
+
+  /* Page-local wrapping and column width rules */
+  td, th, .cell .v, code, .mono { overflow-wrap: anywhere; }
+  th { overflow-wrap: normal; word-break: normal; }
+  td:not(.mono) { overflow-wrap: break-word; }
+  table.inv td:first-child,
+  table.fr td:first-child,
+  table.nfr td:first-child,
+  table.open td:first-child,
+  table.open td:nth-child(2),
+  table.open td:last-child,
+  table.rc td:first-child { white-space: nowrap; }
+  table.raci th, table.raci td:not(:first-child) { text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="brand-bar">
+  <div class="inner">
+    <div class="brand">
+      <svg viewBox="0 0 400 200" role="img" aria-label="HSBC">
+        <polygon points="0,100 100,0 100,200" fill="#db0011"/>
+        <polygon points="400,100 300,0 300,200" fill="#db0011"/>
+        <polygon points="100,0 300,0 200,100" fill="#db0011"/>
+        <polygon points="100,200 300,200 200,100" fill="#db0011"/>
+        <polygon points="100,0 200,100 100,200" fill="#ffffff"/>
+        <polygon points="300,0 200,100 300,200" fill="#ffffff"/>
+      </svg>
+      <span class="wordmark">HSBC UK</span>
+      <span class="division">Wealth &amp; Personal Banking Technology &mdash; Mainframe Modernisation</span>
+    </div>
+    <span class="classification">Internal</span>
+  </div>
+</div>
+<div class="red-rule"></div>
+
+<div class="page">
+
+<header class="doc-head">
+  <div class="doc-kicker">Functional Requirement Document</div>
+  <h1><strong>ReferenceLoadAndFileReads</strong> <span class="tag batch">Batch</span></h1>
+  <div class="subtitle">Reference-file load (transaction types, categories and category balances) and master-file read utilities. CA-7 network SCHID=030 with parallel branches 031 / 032, executed inside a CICS file close / open bracket for the HSBC UK credit card servicing platform.</div>
+</header>
+
+<div class="meta-grid">
+  <div class="cell"><div class="k">Stream type</div><div class="v">Batch cycle</div></div>
+  <div class="cell"><div class="k">Application</div><div class="v">CARDDEMO</div></div>
+  <div class="cell"><div class="k">Scheduler table / CICS group</div><div class="v">CA-7 SCHID=030 (branches 031 / 032), <code>app/scheduler/CardDemo.ca7:159-455</code>; no Control-M folder; CICS group <code>CARDDEMO</code></div></div>
+  <div class="cell"><div class="k">Owner</div><div class="v">WPB Cards Technology &ndash; Batch Services (job owner, assumed); Cards Operations (run, assumed); CA-7 shows <code>OWNER= *NONE*</code> (<code>CardDemo.ca7:181</code>)</div></div>
+  <div class="cell"><div class="k">Run window / availability</div><div class="v">Not defined in repo; CICS files <code>TRANSACT</code>, <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code> and <code>USRSEC</code> unavailable to colleagues from CLOSEFIL to OPENFIL</div></div>
+  <div class="cell"><div class="k">Calendar / frequency</div><div class="v">Not defined in repo (CA-7 listing has no calendar; Control-M has no entry)</div></div>
+  <div class="cell"><div class="k">Criticality</div><div class="v">Not defined in repo (every job &ldquo;JOB MARKED AS MAINT ONLY&rdquo;, <code>CardDemo.ca7:174</code>); proposed High / IBS-supporting (assumption A-02)</div></div>
+  <div class="cell"><div class="k">Doc status</div><div class="v">DRAFT</div></div>
+</div>
+
+<table>
+  <colgroup><col style="width:10%"><col style="width:16%"><col style="width:16%"><col style="width:58%"></colgroup>
+  <tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr>
+  <tr><td>0.1</td><td>2026-12-15</td><td>Devin</td><td>Initial draft</td></tr>
+</table>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#purpose">Business purpose</a></li>
+    <li><a href="#flow">Flow diagram</a></li>
+    <li><a href="#inventory">Job / screen inventory</a></li>
+    <li><a href="#dependencies">Dependencies</a></li>
+    <li><a href="#requirements">Functional requirements</a></li>
+    <li><a href="#restart">Restart, recovery &amp; error handling</a></li>
+    <li><a href="#nfr">Non-functional requirements</a></li>
+    <li><a href="#interfaces">Interfaces &amp; data layouts</a></li>
+    <li><a href="#security">Security &amp; access</a></li>
+    <li><a href="#target">Target-state mapping</a></li>
+    <li><a href="#open">Assumptions, debt &amp; open questions</a></li>
+  </ol>
+</nav>
+
+<h2 id="purpose">1. Business purpose</h2>
+<p>Read as the HSBC UK Bank plc credit card servicing platform within Wealth and Personal Banking (WPB) UK credit cards (assumption A-01; all monetary amounts in GBP), this batch chain rebuilds the three VSAM reference files that govern how card transactions and balances are classified across overnight and month-end servicing. Using IDCAMS, it deletes, redefines and reloads from sequential unloads: the HSBC UK transaction-code table (<code>AWS.M2.CARDDEMO.TRANTYPE.VSAM.KSDS</code>), the balance-category table within each transaction code (<code>AWS.M2.CARDDEMO.TRANCATG.VSAM.KSDS</code>) and the per-account GBP balance-by-category file (<code>AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS</code>) (<code>app/jcl/TRANTYPE.jcl:22-61</code>, <code>app/jcl/TRANCATG.jcl:22-61</code>, <code>app/jcl/TCATBALF.jcl:22-61</code>).</p>
+<p>Downstream WPB credit card batch jobs rely on these three files. Daily transaction posting (<code>POSTTRAN</code> / <code>CBTRN02C</code>) updates <code>TCATBALF</code> as purchases, cash advances, payments and fees post to customer card accounts (<code>app/cbl/CBTRN02C.cbl:57</code>). Month-end interest calculation (<code>INTCALC</code> / <code>CBACT04C</code>) reads <code>TCATBALF</code> alongside interest-rate disclosure groups to calculate interest by balance category (<code>app/cbl/CBACT04C.cbl:28</code>). Colleague-requested transaction reports (<code>TRANREPT</code> / <code>CBTRN03C</code>) read <code>TRANTYPE</code> and <code>TRANCATG</code> to describe each transaction for Cards Finance reconciliation (<code>app/cbl/CBTRN03C.cbl:39</code>, <code>:45</code>). If this chain fails to run, downstream reporting and interest calculation use stale or missing codes. Conversely, if <code>TCATBALF</code> is run after live postings without a current unload, every category balance changed since the unload is overwritten with stale values, directly distorting customer interest charges, persistent-debt monitoring under FCA CONC 6.7 and periodic statements issued under s.78 of the Consumer Credit Act 1974.</p>
+<p>Following the reference reloads, four read-only master-file utilities run in sequence: <code>READACCT</code> (<code>CBACT01C</code>) for credit card accounts (<code>ACCTDATA</code>), <code>READCARD</code> (<code>CBACT02C</code>) for card plastics / PANs (<code>CARDDATA</code>), <code>READCUST</code> (<code>CBCUS01C</code>) for WPB personal customers (<code>CUSTDATA</code>) and <code>READXREF</code> (<code>CBACT03C</code>) for card-to-account-to-customer links (<code>CARDXREF</code>). Each utility reads its master KSDS sequentially in key order and prints every record to SYSOUT; <code>READACCT</code> also writes three sequential account extract datasets (<code>app/jcl/READACCT.jcl:37-48</code>). These listings provide the platform&rsquo;s only batch verification of master-file content after a reload. The entire network runs inside a <code>CLOSEFIL</code> / <code>OPENFIL</code> bracket that closes and reopens five CICS files in region <code>CICSAWSA</code> (<code>app/jcl/CLOSEFIL.jcl:26-30</code>, <code>app/jcl/OPENFIL.jcl:26-30</code>), making those online files unavailable to HSBC UK servicing colleagues during the run.</p>
+<table>
+  <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+  <tr><th>Business capability</th><th>How this stream serves it</th></tr>
+  <tr><td>Transaction codes &amp; balance categories</td><td><code>TRANTYPE</code> and <code>TRANCATG</code> fully replace the transaction-type and category tables (<code>app/cpy/CVTRA03Y.cpy</code>, <code>app/cpy/CVTRA04Y.cpy</code>) used by <code>TRANREPT</code> / <code>CBTRN03C</code> to label purchases, cash advances, payments, fees and interest on Cards Finance reports.</td></tr>
+  <tr><td>Category-balance seeding &amp; reset</td><td><code>TCATBALF</code> fully replaces the per-account GBP balance-by-category file (<code>app/cpy/CVTRA01Y.cpy</code>) updated by <code>POSTTRAN</code> / <code>CBTRN02C</code> and read by <code>INTCALC</code> / <code>CBACT04C</code> for month-end interest calculation.</td></tr>
+  <tr><td>Master-file operational verification</td><td><code>READACCT</code>, <code>READCARD</code>, <code>READCUST</code> and <code>READXREF</code> print every credit card account, card plastic, WPB customer and cross-reference record to SYSOUT for Cards Operations and Card Account Servicing checks.</td></tr>
+  <tr><td>Credit card account extracts</td><td><code>READACCT</code> writes fixed (107-byte), array (110-byte) and variable-length (12 / 39-byte) credit card account extract datasets (<code>app/cbl/CBACT01C.cbl:56-85</code>). No downstream consumer exists in the repository.</td></tr>
+  <tr><td>Online / batch file isolation</td><td><code>CLOSEFIL</code> and <code>OPENFIL</code> quiesce and release CICS files <code>TRANSACT</code>, <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code> and <code>USRSEC</code> in <code>CICSAWSA</code> around the batch window.</td></tr>
+</table>
+
+<h2 id="flow">2. Flow diagram</h2>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TD
+    CF0["CLOSEFIL (SCHID 030)<br/>CLCIFIL / SDSF: CEMT SET FIL(x) CLO x5"] -->|"CA-7 trigger 030"| TT["TRANTYPE<br/>IDCAMS DELETE / DEFINE / REPRO<br/>transaction codes"]
+    TT -->|"CA-7 trigger 030"| W0["WAITSTEP (030)<br/>COBSWAIT 00003600 cs = 36 s"]
+    W0 -->|"CA-7 trigger 031"| CF1["CLOSEFIL1<br/>JCL member CLOSEFIL"]
+    W0 -->|"CA-7 trigger 032"| CF2["CLOSEFIL2<br/>JCL member CLOSEFIL"]
+    subgraph B031["Parallel branch SCHID 031"]
+        CF1 -->|"031"| TC["TRANCATG<br/>IDCAMS DELETE / DEFINE / REPRO<br/>balance categories"]
+        TC -->|"031"| W1["WAITSTEP (031)<br/>36 s"]
+    end
+    subgraph B032["Parallel branch SCHID 032"]
+        CF2 -->|"032"| TB["TCATBALF<br/>IDCAMS DELETE / DEFINE / REPRO<br/>category balances"]
+        TB -->|"032"| W2["WAITSTEP (032)<br/>36 s"]
+    end
+    W1 -->|"CA-7 trigger 030"| CF3["CLOSEFIL (030 re-run)<br/>files already closed"]
+    W2 -->|"CA-7 trigger 030<br/>(separate trigger, no AND-join)"| CF3
+    CF3 -->|"030"| RA["READACCT<br/>PREDEL IEFBR14 + STEP05 CBACT01C"]
+    RA -->|"030"| RC["READCARD<br/>STEP05 CBACT02C"]
+    RC -->|"030"| RU["READCUST<br/>STEP05 CBCUS01C"]
+    RU -->|"030"| RX["READXREF<br/>STEP05 CBACT03C"]
+    RX -->|"030"| W3["WAITSTEP (030)<br/>36 s"]
+    W3 -->|"030"| OF["OPENFIL<br/>OPCIFIL / SDSF: CEMT SET FIL(x) OPE x5<br/>triggers nothing"]
+</pre>
+</div>
+<div class="note"><strong>Gating conditions:</strong> every edge is a CA-7 completion trigger (<code>TRIGGERED JOBS &hellip; SCHID=nnn QTM=0100 LEADTM=0000</code>) in <code>app/scheduler/CardDemo.ca7</code>: <code>CLOSEFIL&rarr;TRANTYPE</code> <code>:162</code>, <code>TRANTYPE&rarr;WAITSTEP</code> <code>:189</code>, <code>WAITSTEP&rarr;CLOSEFIL1 / CLOSEFIL2</code> <code>:216-217</code>, <code>CLOSEFIL1&rarr;TRANCATG</code> <code>:244</code>, <code>CLOSEFIL2&rarr;TCATBALF</code> <code>:271</code>, <code>TRANCATG&rarr;WAITSTEP (031)</code> <code>:298</code>, <code>WAITSTEP&rarr;CLOSEFIL (030)</code> <code>:303</code>, <code>TCATBALF&rarr;WAITSTEP (032)</code> <code>:330</code>, <code>WAITSTEP&rarr;CLOSEFIL (030)</code> <code>:335</code>, <code>CLOSEFIL&rarr;READACCT</code> <code>:340</code>, <code>READACCT&rarr;READCARD</code> <code>:367</code>, <code>READCARD&rarr;READCUST</code> <code>:394</code>, <code>READCUST&rarr;READXREF</code> <code>:421</code>, <code>READXREF&rarr;WAITSTEP</code> <code>:448</code>, <code>WAITSTEP&rarr;OPENFIL</code> <code>:453</code>. <code>OPENFIL</code>&rsquo;s job block reads <code>N -- COMP TRIGGERS OTHER JOBS</code> (<code>CardDemo.ca7:138</code>), so the network terminates there. No trigger carries a condition-code qualifier and no JCL step in any member codes <code>COND=</code>; release is purely predecessor completion. The only return-code handling is <code>SET MAXCC = 0</code> after IDCAMS DELETE (<code>TRANTYPE.jcl:27</code>, <code>TRANCATG.jcl:27</code>, <code>TCATBALF.jcl:27</code>), allowing a clean first load when no cluster exists. Each branch <code>WAITSTEP</code> triggers <code>CLOSEFIL (030)</code> independently with no AND-join defined in the listing, meaning the <code>READ*</code> sequence can be triggered twice (Q-03).</div>
+<div class="note"><strong>Scheduler sources disagree.</strong> This network exists only in CA-7; <code>app/scheduler/CardDemo.controlm</code> has no folder containing <code>TRANTYPE</code>, <code>TRANCATG</code>, <code>TCATBALF</code> or any <code>READ*</code> job. For the daily cycle, CA-7 SCHID=030 defines <code>CLOSEFIL&rarr;CBPAUP0J&rarr;POSTTRAN&rarr;WAITSTEP&rarr;OPENFIL</code> (<code>CardDemo.ca7:43</code>, <code>:70</code>, <code>:97</code>, <code>:124</code>; no <code>TRANBKP</code> anywhere in the file), whereas Control-M <code>DAILY-TransactionBackup</code> defines <code>CLOSEFIL&rarr;TRANBKP&rarr;WAITSTEP&rarr;OPENFIL</code> (<code>CardDemo.controlm:3-25</code>). This FRD documents each source as written and does not assert a combined chain (Q-02). Additionally, the developer script <code>scripts/run_full_batch.sh</code> uses a third ordering: it submits <code>TCATBALF</code> before <code>TRANTYPE</code>, omits <code>TRANCATG</code> and all <code>READ*</code> jobs, and sleeps between FTP-to-JES submissions rather than checking return codes (<code>scripts/run_full_batch.sh:35-38</code>; Q-10).</div>
+<div class="note"><strong>Job sequence verified against source.</strong> The sequence in the HSBC UK FRD index matches <code>app/scheduler/CardDemo.ca7:159-455</code> job for job, including <code>CLOSEFIL1</code> and <code>CLOSEFIL2</code> (whose CA-7 JCL MEMBER column resolves to <code>CLOSEFIL</code> at <code>:225</code> and <code>:252</code>). By contrast, <code>docs/migration/CardDemo_inventory.md:83-84</code> draws an incorrect <code>OPENFIL &rarr; TRANTYPE</code> edge and omits the <code>WAITSTEP</code> jobs (Q-12).</div>
+
+<h2 id="inventory">3. Job / screen inventory</h2>
+<table class="inv">
+  <colgroup><col style="width:6%"><col style="width:12%"><col style="width:16%"><col style="width:45%"><col style="width:21%"></colgroup>
+  <tr><th>Order</th><th>Job / Tranid</th><th>Program(s)</th><th>Function</th><th>Restart point / entry condition</th></tr>
+  <tr><td>1</td><td class="mono">CLOSEFIL</td><td class="mono">CLCIFIL / SDSF</td><td>Issues <code>/F CICSAWSA,'CEMT SET FIL(x) CLO'</code> for <code>TRANSACT</code>, <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code> and <code>USRSEC</code> (<code>app/jcl/CLOSEFIL.jcl:22-30</code>). <code>CARDDAT</code> and <code>CUSTDAT</code> are not closed.</td><td>Network head, SCHID=030 (<code>CardDemo.ca7:159-162</code>). Idempotent; rerun from <code>CLCIFIL</code>.</td></tr>
+  <tr><td>2</td><td class="mono">TRANTYPE</td><td class="mono">STEP05 / STEP10 / STEP15 IDCAMS</td><td>Deletes cluster + <code>SET MAXCC = 0</code>; defines KSDS <code>KEYS(2 0) RECORDSIZE(60 60) SHAREOPTIONS(1 4) ERASE INDEXED</code>; REPRO from <code>TRANTYPE.PS</code> (<code>app/jcl/TRANTYPE.jcl:22-61</code>). Transaction codes.</td><td>Triggered by <code>CLOSEFIL</code>, SCHID=030 (<code>CardDemo.ca7:162</code>). Full rerun from <code>STEP05</code>.</td></tr>
+  <tr><td>3</td><td class="mono">WAITSTEP</td><td class="mono">WAIT / COBSWAIT &rarr; MVSWAIT</td><td>Waits the centiseconds in SYSIN columns 1&ndash;8 (<code>00003600</code> = 36 s) via <code>ASMWAIT</code> (<code>app/jcl/WAITSTEP.jcl:22-26</code>, <code>app/cbl/COBSWAIT.cbl:36-38</code>).</td><td>Triggered by <code>TRANTYPE</code>, SCHID=030 (<code>CardDemo.ca7:189</code>). Stateless; rerun.</td></tr>
+  <tr><td>4a</td><td class="mono">CLOSEFIL1</td><td class="mono">CLCIFIL / SDSF (member CLOSEFIL)</td><td>Branch 031 head. No <code>CLOSEFIL1</code> member exists in <code>app/jcl</code>; CA-7 JCL MEMBER column is <code>CLOSEFIL</code> (<code>CardDemo.ca7:225</code>). Re-issues the five CEMT CLO commands.</td><td>Triggered by <code>WAITSTEP</code>, SCHID=031 (<code>CardDemo.ca7:216</code>). Idempotent (Q-01).</td></tr>
+  <tr><td>4b</td><td class="mono">CLOSEFIL2</td><td class="mono">CLCIFIL / SDSF (member CLOSEFIL)</td><td>Branch 032 head. CA-7 JCL MEMBER column is <code>CLOSEFIL</code> (<code>CardDemo.ca7:252</code>). Re-issues the five CEMT CLO commands.</td><td>Triggered by <code>WAITSTEP</code>, SCHID=032 (<code>CardDemo.ca7:217</code>). Idempotent (Q-01).</td></tr>
+  <tr><td>5a</td><td class="mono">TRANCATG</td><td class="mono">STEP05 / STEP10 / STEP15 IDCAMS</td><td>DELETE + <code>SET MAXCC = 0</code>; DEFINE <code>KEYS(6 0) RECORDSIZE(60 60) SHAREOPTIONS(2 3) ERASE INDEXED</code>; REPRO from <code>TRANCATG.PS</code> (<code>app/jcl/TRANCATG.jcl:22-61</code>). Balance categories.</td><td>Triggered by <code>CLOSEFIL1</code>, SCHID=031 (<code>CardDemo.ca7:244</code>). Full rerun from <code>STEP05</code>.</td></tr>
+  <tr><td>5b</td><td class="mono">TCATBALF</td><td class="mono">STEP05 / STEP10 / STEP15 IDCAMS</td><td>DELETE + <code>SET MAXCC = 0</code>; DEFINE <code>KEYS(17 0) RECORDSIZE(50 50) SHAREOPTIONS(2 3) ERASE INDEXED</code>; REPRO from <code>TCATBALF.PS</code> (<code>app/jcl/TCATBALF.jcl:22-61</code>). Category balances.</td><td>Triggered by <code>CLOSEFIL2</code>, SCHID=032 (<code>CardDemo.ca7:271</code>). Full rerun from <code>STEP05</code>.</td></tr>
+  <tr><td>6a / 6b</td><td class="mono">WAITSTEP</td><td class="mono">WAIT / COBSWAIT</td><td>One 36 s wait per branch (031 after <code>TRANCATG</code>, 032 after <code>TCATBALF</code>). Each independently triggers <code>CLOSEFIL</code> under SCHID=030.</td><td>Triggered by <code>TRANCATG</code> (<code>:298</code>) / <code>TCATBALF</code> (<code>:330</code>); triggers <code>CLOSEFIL</code> at <code>:303</code> / <code>:335</code>.</td></tr>
+  <tr><td>7</td><td class="mono">CLOSEFIL</td><td class="mono">CLCIFIL / SDSF</td><td>Same member as order 1, executed again before master-file reads; the five files are already closed.</td><td>Triggered by each branch <code>WAITSTEP</code>; triggers <code>READACCT</code> (<code>CardDemo.ca7:337-340</code>).</td></tr>
+  <tr><td>8</td><td class="mono">READACCT</td><td class="mono">PREDEL / IEFBR14; STEP05 / CBACT01C</td><td><code>PREDEL</code> deletes prior extracts (<code>PSCOMP</code>, <code>ARRYPS</code>, <code>VBPS</code>); <code>STEP05</code> reads <code>ACCTDATA.VSAM.KSDS</code>, prints each card account and writes the three extracts (<code>app/jcl/READACCT.jcl:22-50</code>).</td><td>Triggered by <code>CLOSEFIL</code>, SCHID=030 (<code>CardDemo.ca7:340</code>). Rerun from <code>PREDEL</code>.</td></tr>
+  <tr><td>9</td><td class="mono">READCARD</td><td class="mono">STEP05 / CBACT02C</td><td>Reads <code>CARDDATA.VSAM.KSDS</code> sequentially and prints each card plastic record once to SYSOUT (<code>app/jcl/READCARD.jcl:22-28</code>, <code>app/cbl/CBACT02C.cbl:70-87</code>).</td><td>Triggered by <code>READACCT</code>, SCHID=030 (<code>CardDemo.ca7:367</code>). Read-only; rerun.</td></tr>
+  <tr><td>10</td><td class="mono">READCUST</td><td class="mono">STEP05 / CBCUS01C</td><td>Reads <code>CUSTDATA.VSAM.KSDS</code> sequentially and prints each WPB customer record twice to SYSOUT (<code>app/jcl/READCUST.jcl:21-27</code>, <code>app/cbl/CBCUS01C.cbl:78</code>, <code>:96</code>).</td><td>Triggered by <code>READCARD</code>, SCHID=030 (<code>CardDemo.ca7:394</code>). Read-only; rerun.</td></tr>
+  <tr><td>11</td><td class="mono">READXREF</td><td class="mono">STEP05 / CBACT03C</td><td>Reads <code>CARDXREF.VSAM.KSDS</code> sequentially and prints each card-to-account-to-customer link twice to SYSOUT (<code>app/jcl/READXREF.jcl:22-28</code>, <code>app/cbl/CBACT03C.cbl:78</code>, <code>:96</code>).</td><td>Triggered by <code>READCUST</code>, SCHID=030 (<code>CardDemo.ca7:421</code>). Read-only; rerun.</td></tr>
+  <tr><td>12</td><td class="mono">WAITSTEP</td><td class="mono">WAIT / COBSWAIT</td><td>Final 36 s wait before CICS files are reopened.</td><td>Triggered by <code>READXREF</code>, SCHID=030 (<code>CardDemo.ca7:448</code>). Stateless; rerun.</td></tr>
+  <tr><td>13</td><td class="mono">OPENFIL</td><td class="mono">OPCIFIL / SDSF</td><td>Issues <code>/F CICSAWSA,'CEMT SET FIL(x) OPE'</code> for the same five files (<code>app/jcl/OPENFIL.jcl:22-30</code>).</td><td>Triggered by <code>WAITSTEP</code>, SCHID=030 (<code>CardDemo.ca7:453</code>); end of network (<code>:138</code>).</td></tr>
+</table>
+<div class="note"><strong>README discrepancy:</strong> <code>README.md:313</code> and <code>:318</code> list <code>CLOSEFIL</code> and <code>OPENFIL</code> as running <code>IEFBR14</code>. The JCL is authoritative: both execute <code>PGM=SDSF</code> (steps <code>CLCIFIL</code> and <code>OPCIFIL</code>) issuing CEMT commands to <code>CICSAWSA</code> (Q-11).</div>
+
+<h2 id="dependencies">4. Dependencies</h2>
+<h3>4.1 DB2 tables</h3>
+<table>
+  <colgroup><col style="width:16%"><col style="width:10%"><col style="width:14%"><col style="width:60%"></colgroup>
+  <tr><th>Table</th><th>Access</th><th>Used by</th><th>Notes</th></tr>
+  <tr><td class="mono">None</td><td>&mdash;</td><td class="mono">&mdash;</td><td>No job in this network accesses DB2, IMS or MQ, and none of <code>CBACT01C</code>, <code>CBACT02C</code>, <code>CBCUS01C</code> or <code>CBACT03C</code> contains <code>EXEC SQL</code>. The DB2 transaction-type refresh (<code>app/app-transaction-type-db2</code>, Control-M <code>WEEKLY-TransactionTypesDBRefresh</code>: <code>MNTTRDB2&rarr;TRANEXTR</code>, <code>CardDemo.controlm:26-31</code>, <code>:57-63</code>) is a separate stream.</td></tr>
+</table>
+<h3>4.2 VSAM files &amp; datasets</h3>
+<table>
+  <colgroup><col style="width:28%"><col style="width:16%"><col style="width:12%"><col style="width:14%"><col style="width:30%"></colgroup>
+  <tr><th>Dataset</th><th>Type</th><th>Access</th><th>Used by</th><th>Notes</th></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANTYPE.PS</td><td>PS, 60-byte records</td><td>R (DISP=SHR)</td><td class="mono">TRANTYPE STEP15</td><td>REPRO INFILE (<code>TRANTYPE.jcl:56-57</code>). Shipped EBCDIC unload is 420 bytes (7 records); ASCII copy <code>trantype.txt</code>. No producer job in repo (Q-09).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANTYPE.VSAM.KSDS</td><td>KSDS, key 2 @ 0, LRECL 60, SHR(1 4)</td><td>W (delete / define / load)</td><td class="mono">TRANTYPE</td><td><code>TRANTYPE.jcl:25</code>, <code>:36-49</code>, <code>:58-59</code>. Read by <code>CBTRN03C</code> (<code>CBTRN03C.cbl:39</code>). Not defined in CICS (<code>app/csd/CARDDEMO.CSD</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANCATG.PS</td><td>PS, 60-byte records</td><td>R (DISP=SHR)</td><td class="mono">TRANCATG STEP15</td><td><code>TRANCATG.jcl:56-57</code>. Shipped EBCDIC unload is 1,080 bytes (18 records); ASCII copy <code>trancatg.txt</code>.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TRANCATG.VSAM.KSDS</td><td>KSDS, key 6 @ 0, LRECL 60, SHR(2 3)</td><td>W (delete / define / load)</td><td class="mono">TRANCATG</td><td><code>TRANCATG.jcl:25</code>, <code>:36-49</code>, <code>:58-59</code>. Read by <code>CBTRN03C</code> (<code>CBTRN03C.cbl:45</code>). Not defined in CICS.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TCATBALF.PS</td><td>PS, 50-byte records</td><td>R (DISP=SHR)</td><td class="mono">TCATBALF STEP15</td><td><code>TCATBALF.jcl:56-57</code>. Shipped EBCDIC unload is 2,500 bytes (50 records); ASCII copy <code>tcatbal.txt</code>.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS</td><td>KSDS, key 17 @ 0, LRECL 50, SHR(2 3)</td><td>W (delete / define / load)</td><td class="mono">TCATBALF</td><td><code>TCATBALF.jcl:25</code>, <code>:36-49</code>, <code>:58-59</code>. Updated by <code>CBTRN02C</code> (<code>CBTRN02C.cbl:57</code>) and read by <code>CBACT04C</code> (<code>CBACT04C.cbl:28</code>). Not defined in CICS.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS</td><td>KSDS, key 11 @ 0, LRECL 300</td><td>R (DISP=SHR)</td><td class="mono">READACCT / CBACT01C</td><td><code>READACCT.jcl:35-36</code>; key <code>FD-ACCT-ID 9(11)</code> (<code>CBACT01C.cbl:52-55</code>). CICS file <code>ACCTDAT</code> (<code>CARDDEMO.CSD:1</code>), closed by <code>CLOSEFIL</code> (<code>CLOSEFIL.jcl:28</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.ACCTDATA.PSCOMP</td><td>PS, FB LRECL 107</td><td>Delete, then W (NEW,CATLG,DELETE)</td><td class="mono">READACCT / IEFBR14, CBACT01C</td><td>Pre-deleted (<code>READACCT.jcl:23-24</code>), created at <code>:37-40</code>; layout <code>OUT-ACCT-REC</code> (<code>CBACT01C.cbl:57-69</code>). No consumer in repo.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.ACCTDATA.ARRYPS</td><td>PS, FB LRECL 110</td><td>Delete, then W</td><td class="mono">READACCT / IEFBR14, CBACT01C</td><td><code>READACCT.jcl:25-26</code>, <code>:41-44</code>; layout <code>ARR-ARRAY-REC</code> (<code>CBACT01C.cbl:72-78</code>). No consumer in repo.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.ACCTDATA.VBPS</td><td>PS, VB LRECL 84</td><td>Delete, then W</td><td class="mono">READACCT / IEFBR14, CBACT01C</td><td><code>READACCT.jcl:27-28</code>, <code>:45-48</code>; 12-byte and 39-byte data records (<code>CBACT01C.cbl:288</code>, <code>:303</code>). No consumer in repo.</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS</td><td>KSDS, key 16 @ 0, LRECL 150</td><td>R (DISP=SHR)</td><td class="mono">READCARD / CBACT02C</td><td><code>READCARD.jcl:25-26</code>; key <code>FD-CARD-NUM X(16)</code> (<code>CBACT02C.cbl:38-40</code>). CICS file <code>CARDDAT</code> (<code>CARDDEMO.CSD:25</code>), not closed by <code>CLOSEFIL</code> (Q-15).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS</td><td>KSDS, key 9 @ 0, LRECL 500</td><td>R (DISP=SHR)</td><td class="mono">READCUST / CBCUS01C</td><td><code>READCUST.jcl:24-25</code>; key <code>FD-CUST-ID 9(09)</code> (<code>CBCUS01C.cbl:38-40</code>). CICS file <code>CUSTDAT</code> (<code>CARDDEMO.CSD:50</code>), not closed by <code>CLOSEFIL</code> (Q-15).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS</td><td>KSDS, key 16 @ 0, LRECL 50</td><td>R (DISP=SHR)</td><td class="mono">READXREF / CBACT03C</td><td><code>READXREF.jcl:25-26</code>; key <code>FD-XREF-CARD-NUM X(16)</code> (<code>CBACT03C.cbl:38-40</code>). CICS files <code>CCXREF</code> (<code>CARDDEMO.CSD:37</code>) and AIX path <code>CXACAIX</code> (<code>:63</code>), both closed by <code>CLOSEFIL</code> (<code>CLOSEFIL.jcl:27</code>, <code>:29</code>).</td></tr>
+  <tr><td class="mono">AWS.M2.CARDDEMO.LOADLIB</td><td>PDS (STEPLIB)</td><td>R (DISP=SHR)</td><td class="mono">WAITSTEP, READACCT, READCARD, READCUST, READXREF</td><td>Load library for batch COBOL and Assembler modules (<code>WAITSTEP.jcl:23</code>, <code>READACCT.jcl:33-34</code>).</td></tr>
+</table>
+<h3>4.3 Shared utilities &amp; copybooks</h3>
+<table>
+  <colgroup><col style="width:20%"><col style="width:18%"><col style="width:62%"></colgroup>
+  <tr><th>Asset</th><th>Kind</th><th>Role</th></tr>
+  <tr><td class="mono">CVTRA03Y</td><td>Copybook</td><td><code>TRAN-TYPE-RECORD</code> (60 bytes): <code>TRAN-TYPE X(02)</code>, <code>TRAN-TYPE-DESC X(50)</code>, filler 8 (<code>app/cpy/CVTRA03Y.cpy:4-7</code>).</td></tr>
+  <tr><td class="mono">CVTRA04Y</td><td>Copybook</td><td><code>TRAN-CAT-RECORD</code> (60 bytes): key <code>TRAN-TYPE-CD X(02)</code> + <code>TRAN-CAT-CD 9(04)</code>, <code>TRAN-CAT-TYPE-DESC X(50)</code>, filler 4 (<code>app/cpy/CVTRA04Y.cpy:4-9</code>).</td></tr>
+  <tr><td class="mono">CVTRA01Y</td><td>Copybook</td><td><code>TRAN-CAT-BAL-RECORD</code> (50 bytes): key <code>TRANCAT-ACCT-ID 9(11)</code> + <code>TRANCAT-TYPE-CD X(02)</code> + <code>TRANCAT-CD 9(04)</code>, <code>TRAN-CAT-BAL S9(09)V99</code>, filler 22 (<code>app/cpy/CVTRA01Y.cpy:4-10</code>).</td></tr>
+  <tr><td class="mono">CVACT01Y</td><td>Copybook</td><td><code>ACCOUNT-RECORD</code> (300 bytes) for credit card accounts (<code>app/cpy/CVACT01Y.cpy:4-17</code>); used by <code>CBACT01C</code> (<code>CBACT01C.cbl:89</code>).</td></tr>
+  <tr><td class="mono">CVACT02Y</td><td>Copybook</td><td><code>CARD-RECORD</code> (150 bytes) including <code>CARD-NUM X(16)</code> and <code>CARD-CVV-CD 9(03)</code> (<code>app/cpy/CVACT02Y.cpy:4-11</code>); used by <code>CBACT02C</code>.</td></tr>
+  <tr><td class="mono">CVACT03Y</td><td>Copybook</td><td><code>CARD-XREF-RECORD</code> (50 bytes) linking PAN, customer ID and account ID (<code>app/cpy/CVACT03Y.cpy:4-8</code>); used by <code>CBACT03C</code>.</td></tr>
+  <tr><td class="mono">CVCUS01Y</td><td>Copybook</td><td><code>CUSTOMER-RECORD</code> (500 bytes) including names, addresses, phones, <code>CUST-SSN</code>, <code>CUST-GOVT-ISSUED-ID</code>, <code>CUST-DOB-YYYY-MM-DD</code> and <code>CUST-FICO-CREDIT-SCORE</code> (<code>app/cpy/CVCUS01Y.cpy:4-23</code>); used by <code>CBCUS01C</code>.</td></tr>
+  <tr><td class="mono">CODATECN</td><td>Copybook</td><td><code>COBDATFT</code> parameter block: <code>CODATECN-TYPE</code>, <code>CODATECN-INP-DATE X(20)</code>, <code>CODATECN-OUTTYPE</code>, <code>CODATECN-0UT-DATE X(20)</code>, <code>CODATECN-ERROR-MSG X(38)</code> (<code>app/cpy/CODATECN.cpy:17-52</code>); used by <code>CBACT01C</code> (<code>CBACT01C.cbl:90</code>, <code>:223-233</code>).</td></tr>
+  <tr><td class="mono">COBDATFT</td><td>Subroutine (Assembler)</td><td>Date reformat routine; with in-type <code>2</code> and out-type <code>2</code>, copies YYYY, MM, DD from <code>YYYY-MM-DD</code> to <code>YYYYMMDD</code> (<code>app/asm/COBDATFT.asm:46-54</code>); sets <code>INVALID INPUT</code> on error (<code>:56</code>).</td></tr>
+  <tr><td class="mono">COBSWAIT / MVSWAIT / ASMWAIT</td><td>COBOL + Assembler + Macro</td><td>Reads 8 characters from SYSIN into <code>PIC 9(8) COMP</code> and issues <code>STIMER WAIT,BINTVL=</code> (<code>app/cbl/COBSWAIT.cbl:30-38</code>, <code>app/asm/MVSWAIT.asm:23</code>, <code>app/maclib/ASMWAIT.mac:19</code>); zeroes R15 on return (<code>MVSWAIT.asm:26</code>).</td></tr>
+  <tr><td class="mono">CEE3ABD</td><td>LE service</td><td>Triggers user abend code 999 with timing 0 across all four read utilities (<code>CBACT01C.cbl:406-410</code>, <code>CBACT02C.cbl:154-158</code>, <code>CBCUS01C.cbl:154-158</code>, <code>CBACT03C.cbl:154-158</code>).</td></tr>
+  <tr><td class="mono">IDCAMS / IEFBR14 / SDSF</td><td>System utilities</td><td>Cluster DELETE / DEFINE / REPRO; <code>READACCT</code> extract pre-deletion (<code>DISP=(MOD,DELETE,DELETE)</code>); batch MVS MODIFY submission to <code>CICSAWSA</code>.</td></tr>
+</table>
+<h3>4.4 Other applications &amp; external events</h3>
+<table>
+  <colgroup><col style="width:28%"><col style="width:14%"><col style="width:22%"><col style="width:36%"></colgroup>
+  <tr><th>Dependency</th><th>Direction</th><th>Mechanism</th><th>Notes</th></tr>
+  <tr><td>Upstream producer of <code>TRANTYPE.PS</code>, <code>TRANCATG.PS</code>, <code>TCATBALF.PS</code></td><td>Upstream</td><td>Sequential file feed</td><td>Must be in place before each <code>STEP15</code>. Shipped under <code>app/data/EBCDIC</code>; no producer job exists in the repository (Q-09).</td></tr>
+  <tr><td>CICS region <code>CICSAWSA</code> (WPB online card servicing)</td><td>Both</td><td>SDSF / MVS MODIFY CEMT CLO &amp; OPE</td><td>Region must be active. SDSF does not return the CEMT result as a step RC, so a failed close or open is invisible to CA-7 (Q-15).</td></tr>
+  <tr><td><code>POSTTRAN</code> / <code>CBTRN02C</code> (Daily transaction posting)</td><td>Downstream</td><td>Shared VSAM KSDS</td><td>Updates <code>TCATBALF</code> (<code>CBTRN02C.cbl:57</code>). Must not run concurrently with <code>TCATBALF</code> reload; no scheduler link orders them.</td></tr>
+  <tr><td><code>INTCALC</code> / <code>CBACT04C</code> (Monthly interest calculation)</td><td>Downstream</td><td>Shared VSAM KSDS</td><td>Reads <code>TCATBALF</code> (<code>CBACT04C.cbl:28</code>).</td></tr>
+  <tr><td><code>TRANREPT</code> / <code>CBTRN03C</code> (Transaction reporting)</td><td>Downstream</td><td>Shared VSAM KSDS</td><td>Reads <code>TRANTYPE</code> and <code>TRANCATG</code> (<code>CBTRN03C.cbl:39</code>, <code>:45</code>).</td></tr>
+  <tr><td>Sibling CA-7 networks headed by <code>CLOSEFIL</code></td><td>Sibling</td><td>CA-7 trigger under SCHID=030</td><td><code>CLOSEFIL</code> also triggers <code>CBPAUP0J</code> (<code>CardDemo.ca7:43</code>) and <code>CREASTMT</code> (<code>:468</code>) under SCHID=030 (Q-12).</td></tr>
+  <tr><td>HSBC UK servicing colleagues</td><td>Downstream</td><td>CICS file availability</td><td>Online screens using <code>TRANSACT</code>, <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code> and <code>USRSEC</code> are unavailable from <code>CLOSEFIL</code> to <code>OPENFIL</code>.</td></tr>
+</table>
+
+<h2 id="requirements">5. Functional requirements</h2>
+<table class="fr">
+  <colgroup><col style="width:7%"><col style="width:41%"><col style="width:21%"><col style="width:31%"></colgroup>
+  <tr><th>ID</th><th>Requirement</th><th>Source</th><th>Acceptance criteria</th></tr>
+  <tr><td>FR-01</td><td>Before any reference reload starts, close CICS files <code>TRANSACT</code>, <code>CCXREF</code>, <code>ACCTDAT</code>, <code>CXACAIX</code> and <code>USRSEC</code> in region <code>CICSAWSA</code> in that order. Leave <code>CARDDAT</code> and <code>CUSTDAT</code> untouched.</td><td class="mono">app/jcl/CLOSEFIL.jcl:22-30; CardDemo.ca7:159-162</td><td>After <code>CLOSEFIL</code> ends, <code>CEMT INQ FIL</code> shows those exact five files CLOSED, <code>CARDDAT</code> / <code>CUSTDAT</code> keep their prior state, and <code>TRANTYPE</code> starts only after <code>CLOSEFIL</code> completes.</td></tr>
+  <tr><td>FR-02</td><td>After the final <code>WAITSTEP</code> completes, reopen the same five CICS files in <code>CICSAWSA</code> and terminate the network with no further triggers.</td><td class="mono">app/jcl/OPENFIL.jcl:22-30; CardDemo.ca7:138, :453</td><td>After <code>OPENFIL</code> ends, all five files are OPEN and enabled; CA-7 queues no successor job.</td></tr>
+  <tr><td>FR-03</td><td><code>TRANTYPE</code> rebuilds <code>TRANTYPE.VSAM.KSDS</code>: delete any existing cluster (resetting MAXCC to 0), define <code>KEYS(2 0) RECORDSIZE(60 60) SHAREOPTIONS(1 4) ERASE INDEXED</code>, then REPRO all records from <code>TRANTYPE.PS</code>.</td><td class="mono">app/jcl/TRANTYPE.jcl:22-61 (MAXCC :27, KEYS :40, RECORDSIZE :41, SHAREOPTIONS :42, REPRO :61)</td><td>With the shipped unload, the cluster contains 7 records of 60 bytes keyed on bytes 1&ndash;2; first run with no existing cluster completes RC 0.</td></tr>
+  <tr><td>FR-04</td><td><code>TRANCATG</code> rebuilds <code>TRANCATG.VSAM.KSDS</code> with <code>KEYS(6 0) RECORDSIZE(60 60) SHAREOPTIONS(2 3) ERASE INDEXED</code> from <code>TRANCATG.PS</code> using the same delete / define / REPRO pattern.</td><td class="mono">app/jcl/TRANCATG.jcl:22-61</td><td>Cluster holds 18 records of 60 bytes keyed on bytes 1&ndash;6 (<code>TRAN-TYPE-CD X(02)</code> + <code>TRAN-CAT-CD 9(04)</code>).</td></tr>
+  <tr><td>FR-05</td><td><code>TCATBALF</code> rebuilds <code>TCATBALF.VSAM.KSDS</code> with <code>KEYS(17 0) RECORDSIZE(50 50) SHAREOPTIONS(2 3) ERASE INDEXED</code> from <code>TCATBALF.PS</code>.</td><td class="mono">app/jcl/TCATBALF.jcl:22-61</td><td>Cluster holds 50 records of 50 bytes keyed on bytes 1&ndash;17 (account <code>9(11)</code> + type <code>X(02)</code> + category <code>9(04)</code>).</td></tr>
+  <tr><td>FR-06</td><td>Each reference load is a destructive full replace, not a merge: any prior cluster is deleted and redefined empty before loading the unload.</td><td class="mono">TRANTYPE.jcl:25-27, :36; TRANCATG.jcl:25-27, :36; TCATBALF.jcl:25-27, :36</td><td>A record present before the run but absent from the unload is removed; a category balance updated since the unload is reset to the unload value.</td></tr>
+  <tr><td>FR-07</td><td>Primary keys are unique across each reference cluster: 2-byte transaction type, 6-byte type+category, and 17-byte account+type+category.</td><td class="mono">CVTRA03Y.cpy:5; CVTRA04Y.cpy:5-7; CVTRA01Y.cpy:5-8; TRANTYPE/TRANCATG/TCATBALF.jcl:40</td><td>An unload containing a duplicate key stores one record for that key and ends <code>STEP15</code> with a non-zero IDCAMS return code.</td></tr>
+  <tr><td>FR-08</td><td>Run <code>TRANTYPE</code> first; after its <code>WAITSTEP</code>, fan out in parallel to branch SCHID=031 (<code>CLOSEFIL1&rarr;TRANCATG&rarr;WAITSTEP</code>) and branch SCHID=032 (<code>CLOSEFIL2&rarr;TCATBALF&rarr;WAITSTEP</code>). <code>CLOSEFIL1</code> and <code>CLOSEFIL2</code> both invoke JCL member <code>CLOSEFIL</code>.</td><td class="mono">CardDemo.ca7:189, :216-217, :225, :244, :252, :271, :298, :330</td><td>Neither <code>TRANCATG</code> nor <code>TCATBALF</code> starts before <code>TRANTYPE</code> completes; the two branches may execute concurrently.</td></tr>
+  <tr><td>FR-09</td><td>Start the master-file reads (<code>CLOSEFIL&rarr;READACCT</code>) once the reference-load branches finish. Because the legacy CA-7 listing has two independent triggers to <code>CLOSEFIL (030)</code> and no AND-join, the target schedule must enforce an explicit AND-join so the read sequence runs once (Q-03).</td><td class="mono">CardDemo.ca7:303, :335, :340</td><td>In the target schedule, <code>READACCT</code> never starts while <code>TRANCATG</code> or <code>TCATBALF</code> is still running, and runs exactly once per chain execution.</td></tr>
+  <tr><td>FR-10</td><td><code>WAITSTEP</code> reads columns 1&ndash;8 of its first SYSIN record as centiseconds (shipped <code>00003600</code> = 36 s), ignores columns 9 onward, invokes <code>MVSWAIT</code> (<code>STIMER WAIT</code>) and returns RC 0.</td><td class="mono">app/jcl/WAITSTEP.jcl:22-26; COBSWAIT.cbl:30-40; MVSWAIT.asm:23, :26</td><td>Elapsed duration is &ge; 36 s with the shipped card and &ge; 1 s with <code>00000100</code>; step ends RC 0.</td></tr>
+  <tr><td>FR-11</td><td><code>READACCT</code> step <code>PREDEL</code> deletes any existing <code>ACCTDATA.PSCOMP</code>, <code>ACCTDATA.ARRYPS</code> and <code>ACCTDATA.VBPS</code> datasets before <code>STEP05</code> allocates them <code>NEW,CATLG,DELETE</code> (107 FB, 110 FB, 84 VB).</td><td class="mono">app/jcl/READACCT.jcl:22-28, :37-48</td><td>Two back-to-back runs both complete RC 0 with no manual dataset clean-up, leaving only the second run&rsquo;s records.</td></tr>
+  <tr><td>FR-12</td><td>Each read utility opens its KSDS for <code>INPUT</code> only (never writing, rewriting or deleting master records), reads sequentially in key order until status <code>10</code>, prints <code>START OF EXECUTION OF PROGRAM &lt;pgm&gt;</code> first and <code>END OF EXECUTION OF PROGRAM &lt;pgm&gt;</code> last, and ends RC 0.</td><td class="mono">CBACT01C.cbl:29-33, :141, :158, :180-181, :319; CBACT02C / CBCUS01C / CBACT03C .cbl:29-33, :71, :85, :98-99, :120</td><td>On an empty KSDS, SYSOUT contains only the START and END banners and the step ends RC 0; on a populated KSDS, master data is byte-identical before and after.</td></tr>
+  <tr><td>FR-13</td><td>For each credit card account, <code>CBACT01C</code> prints 11 labelled field lines (<code>ACCT-ID</code> through <code>ACCT-GROUP-ID</code>) and a 49-dash separator, then <code>VBRC-REC1:</code> and <code>VBRC-REC2:</code> lines, followed by the raw 300-byte <code>ACCOUNT-RECORD</code> image.</td><td class="mono">CBACT01C / 1100-DISPLAY-ACCT-RECORD, 1500-POPUL-VBRC-RECORD (cbl:151, :200-213, :283-284)</td><td>For a single-account input, SYSOUT between START and END contains the 11 labelled lines, the 49-dash divider, the two VBRC lines and one 300-byte record image in that exact order.</td></tr>
+  <tr><td>FR-14</td><td><code>CBACT01C</code> writes one 107-byte <code>PSCOMP</code> record per account, calling <code>COBDATFT</code> (in-type <code>2</code>, out-type <code>2</code>) to reformat <code>ACCT-REISSUE-DATE</code> from <code>YYYY-MM-DD</code> to <code>YYYYMMDD</code>. <code>OUT-ACCT-CURR-CYC-DEBIT</code> (COMP-3) is set to <code>2525.00</code> only when the source cycle debit is zero and is left unassigned otherwise (debt Q-06).</td><td class="mono">CBACT01C / 1300-POPUL-ACCT-RECORD (cbl:215-240, literal :236-238); COBDATFT.asm:46-54</td><td>An account with reissue date <code>2025-03-14</code> and cycle debit <code>0</code> produces <code>20250314</code> + 2 spaces and packed <code>2525.00</code>; non-zero cycle debit follows the decision on Q-06.</td></tr>
+  <tr><td>FR-15</td><td><code>CBACT01C</code> initialises the 110-byte <code>ARRYPS</code> record per account, populating element 1 = (<code>ACCT-CURR-BAL</code>, <code>1005.00</code>), element 2 = (<code>ACCT-CURR-BAL</code>, <code>1525.00</code>) and element 3 = (<code>-1025.00</code>, <code>-2500.00</code>), with elements 4&ndash;5 zero and 4-byte filler.</td><td class="mono">CBACT01C / 1400-POPUL-ARRAY-RECORD (cbl:72-78, :169, :253-261)</td><td>For an account with balance <code>100.00</code>, the 110-byte record decodes to account ID, <code>(100.00, 1005.00)</code>, <code>(100.00, 1525.00)</code>, <code>(-1025.00, -2500.00)</code>, <code>(0, 0)</code>, <code>(0, 0)</code>, 4-byte filler.</td></tr>
+  <tr><td>FR-16</td><td><code>CBACT01C</code> writes two variable-length <code>VBPS</code> records per account: a 12-byte record (account ID + active status) and a 39-byte record (account ID + current balance + credit limit + first four characters of raw reissue date).</td><td class="mono">CBACT01C / 1500-POPUL-VBRC-RECORD, 1550 / 1575 (cbl:123-137, :276-315)</td><td>A 50-account input yields 100 VB records whose data lengths alternate 12, 39, 12, 39.</td></tr>
+  <tr><td>FR-17</td><td>Each extract WRITE in <code>CBACT01C</code> accepts status <code>00</code> or <code>10</code>; any other status prints <code>ACCOUNT FILE WRITE STATUS IS:</code> + status (the same literal for all three outputs), the formatted status and <code>ABENDING PROGRAM</code>, then abends U0999. <code>CBACT01C</code> explicitly closes only <code>ACCTFILE</code>; the target must close and flush all three extracts explicitly (Q-06).</td><td class="mono">CBACT01C.cbl:242-251, :263-274, :287-315, :388-404</td><td>A forced write error on <code>ARRYFILE</code> prints <code>ACCOUNT FILE WRITE STATUS IS:</code> and ends U0999; on normal runs, all three extracts are closed cleanly with record counts matching input (2&times; for <code>VBPS</code>).</td></tr>
+  <tr><td>FR-18</td><td>Legacy print multiplicity per utility: <code>READCARD</code> (<code>CBACT02C</code>) prints each card record once (the in-paragraph DISPLAY is commented out); <code>READCUST</code> (<code>CBCUS01C</code>) and <code>READXREF</code> (<code>CBACT03C</code>) print each record twice (once in <code>1000-*-GET-NEXT</code> and once in the main loop).</td><td class="mono">CBACT02C.cbl:78, :96 (commented); CBCUS01C.cbl:78, :96; CBACT03C.cbl:78, :96</td><td>For 50 records, <code>READCARD</code> SYSOUT holds 50 150-byte images, <code>READCUST</code> holds 100 500-byte images, and <code>READXREF</code> holds 100 50-byte images (until Q-05 is resolved).</td></tr>
+  <tr><td>FR-19</td><td>Run the four read utilities strictly in order: <code>READACCT &rarr; READCARD &rarr; READCUST &rarr; READXREF</code>, followed by <code>WAITSTEP</code> and <code>OPENFIL</code>.</td><td class="mono">CardDemo.ca7:367, :394, :421, :448, :453</td><td>Each job starts strictly after its predecessor completes.</td></tr>
+  <tr><td>FR-20</td><td>On any OPEN or CLOSE status other than <code>00</code>, or READ status other than <code>00</code>/<code>10</code>, print the program&rsquo;s <code>ERROR OPENING|READING|CLOSING &hellip;</code> literal, <code>FILE STATUS IS: NNNN</code> + 4-char formatted status (numeric <code>nn &rarr; 00nn</code>; non-numeric or leading <code>9 &rarr;</code> byte 1 + 3-digit binary of byte 2), and <code>ABENDING PROGRAM</code>, then call <code>CEE3ABD</code> with code <code>999</code> and timing <code>0</code>.</td><td class="mono">CBACT01C.cbl:192-195, :328-331, :399-426; CBACT02C / CBCUS01C / CBACT03C .cbl:110-113, :129-132, :147-174</td><td>Missing input KSDS produces <code>ERROR OPENING &hellip;</code>, <code>FILE STATUS IS: NNNN0035</code>, <code>ABENDING PROGRAM</code> and user abend <code>U0999</code>; status <code>9</code> + X&rsquo;04&rsquo; prints <code>FILE STATUS IS: NNNN9004</code>.</td></tr>
+</table>
+
+<h2 id="restart">6. Restart, recovery &amp; error handling</h2>
+<h3>6.1 Return-code conventions</h3>
+<table class="rc">
+  <colgroup><col style="width:14%"><col style="width:44%"><col style="width:42%"></colgroup>
+  <tr><th>RC</th><th>Meaning</th><th>Downstream effect</th></tr>
+  <tr><td class="mono">0</td><td>Normal completion. In IDCAMS <code>STEP05</code>, <code>SET MAXCC = 0</code> masks a missing cluster or failed DELETE (<code>TRANTYPE.jcl:27</code>). <code>COBSWAIT</code> / <code>MVSWAIT</code> zeroes R15 (<code>MVSWAIT.asm:26</code>). COBOL utilities return 0 on <code>GOBACK</code> after EOF.</td><td>CA-7 completion trigger fires and queues the successor (<code>QTM=0100</code>).</td></tr>
+  <tr><td class="mono">8 / 12</td><td>IDCAMS <code>DEFINE CLUSTER</code> or <code>REPRO</code> failure (catalog conflict, volume <code>AWSHJ1</code> unavailable, duplicate key, missing unload). No step codes <code>COND=</code>.</td><td>Not defined in repo whether CA-7 treats non-zero RC as completion; no trigger carries an RC qualifier (Q-04). Target Spring Batch exits 12 on failure (<code>BatchJobLauncher.java:46</code>).</td></tr>
+  <tr><td class="mono">U0999</td><td>COBOL utility abend raised via <code>CEE3ABD</code> on open, read, close or extract write error (FR-20).</td><td>Abnormal termination halts the chain; successor is not triggered and the five CICS files remain CLOSED until <code>OPENFIL</code> is run.</td></tr>
+  <tr><td class="mono">(none)</td><td>SDSF steps <code>CLCIFIL</code> / <code>OPCIFIL</code> submit MVS MODIFY commands but do not surface the CICS CEMT response as a step RC.</td><td>A failed file close or open is invisible to CA-7; subsequent jobs proceed regardless (Q-15).</td></tr>
+</table>
+<h3>6.2 Abends</h3>
+<table class="rc">
+  <colgroup><col style="width:14%"><col style="width:20%"><col style="width:33%"><col style="width:33%"></colgroup>
+  <tr><th>Abend</th><th>Job / Program</th><th>Meaning</th><th>Recovery</th></tr>
+  <tr><td class="mono">U0999</td><td class="mono">READACCT / CBACT01C</td><td><code>ACCTFILE</code> open / read / close failure, or <code>OUTFILE</code> / <code>ARRYFILE</code> / <code>VBRCFILE</code> open or write failure (<code>CBACT01C.cbl:186-197</code>, <code>:242-315</code>, <code>:317-404</code>).</td><td>Resolve dataset or space issue and rerun <code>READACCT</code> from <code>PREDEL</code>, which deletes partial extracts.</td></tr>
+  <tr><td class="mono">U0999</td><td class="mono">READCARD / CBACT02C</td><td><code>CARDFILE</code> open / read / close failure (<code>CBACT02C.cbl:92-158</code>).</td><td>Fix dataset availability and rerun from <code>STEP05</code>; read-only, no clean-up required.</td></tr>
+  <tr><td class="mono">U0999</td><td class="mono">READCUST / CBCUS01C</td><td><code>CUSTFILE</code> open / read / close failure (<code>CBCUS01C.cbl:92-158</code>; <code>Z-ABEND-PROGRAM</code> at <code>:154</code>).</td><td>Fix dataset availability and rerun from <code>STEP05</code>; read-only.</td></tr>
+  <tr><td class="mono">U0999</td><td class="mono">READXREF / CBACT03C</td><td><code>XREFFILE</code> open / read / close failure (<code>CBACT03C.cbl:92-158</code>).</td><td>Fix dataset availability and rerun from <code>STEP05</code>; read-only.</td></tr>
+  <tr><td class="mono">IDCAMS RC 12</td><td class="mono">TRANTYPE / TRANCATG / TCATBALF</td><td><code>DEFINE CLUSTER</code> or <code>REPRO</code> failure (not an abend).</td><td>Fix unload or DASD/catalog error and rerun from <code>STEP05</code>.</td></tr>
+  <tr><td class="mono">S806 (inferred)</td><td class="mono">WAITSTEP / COBSWAIT</td><td><code>COBSWAIT</code> or <code>MVSWAIT</code> module missing from <code>AWS.M2.CARDDEMO.LOADLIB</code> (<code>WAITSTEP.jcl:23</code>).</td><td>Restore load module and resubmit.</td></tr>
+</table>
+<h3>6.3 Restart / checkpoint semantics</h3>
+<ul>
+  <li><strong>Checkpoint / commit:</strong> none. Every IDCAMS reload replaces the full cluster in one pass, and all four read utilities are read-only against the master KSDS files. CA-7 records <code># OF TIMES RESTARTED = 0000</code> for every job (e.g. <code>CardDemo.ca7:186</code>).</li>
+  <li><strong>Reference-load rerun:</strong> cold rerun from <code>STEP05</code> is safe for <code>TRANTYPE</code> and <code>TRANCATG</code>. Rerunning <code>TCATBALF</code> after <code>POSTTRAN</code> has posted card transactions resets live category balances to the unload snapshot; Cards Operations must obtain approval from Card Account Servicing and Cards Finance &amp; Regulatory Reporting before any <code>TCATBALF</code> rerun.</li>
+  <li><strong>Read-utility rerun:</strong> safe from the first step. <code>READACCT</code> <code>PREDEL</code> removes prior extract datasets; <code>READCARD</code>, <code>READCUST</code> and <code>READXREF</code> write only to SYSOUT.</li>
+  <li><strong>CICS files left closed:</strong> if any job abends before <code>OPENFIL</code>, the five CICS files remain CLOSED and WPB servicing colleagues cannot access customer accounts or sign on (<code>USRSEC</code>). Cards Operations must either restart from the failed job so the network reaches <code>OPENFIL</code>, or submit <code>OPENFIL</code> manually once the fault is contained.</li>
+  <li><strong>Backout:</strong> no pre-delete backup is taken. The sequential <code>.PS</code> unloads are the sole recovery source and must be retained until the next verified reload.</li>
+</ul>
+
+<h2 id="nfr">7. Non-functional requirements</h2>
+<table class="nfr">
+  <colgroup><col style="width:9%"><col style="width:20%"><col style="width:71%"></colgroup>
+  <tr><th>ID</th><th>Category</th><th>Requirement</th></tr>
+  <tr><td>NFR-01</td><td>Volume</td><td>Shipped sample volumes: 7 transaction types, 18 balance categories, 50 category balances, 50 credit card accounts, 50 cards, 50 customers and 50 cross-references (<code>app/data/ASCII/*.txt</code>; EBCDIC unload sizes 420 / 1,080 / 2,500 bytes match). HSBC UK WPB production card-estate volumes are not defined in the repo (Q-14); the target must scale to the full UK credit card portfolio without changing record contracts.</td></tr>
+  <tr><td>NFR-02</td><td>Run window</td><td>The online outage runs from <code>CLOSEFIL</code> to <code>OPENFIL</code> and includes 3 &times; 36 s = 108 s of fixed <code>WAITSTEP</code> delay on the critical path (4 <code>WAITSTEP</code> executions total across the two parallel branches). CA-7 shows placeholder <code>ELAPTM=2359</code> and <code>CPUTM=00023</code> (<code>CardDemo.ca7:183</code>); no SLA is defined in the repo (Q-14).</td></tr>
+  <tr><td>NFR-03</td><td>Availability &amp; operational resilience</td><td>Under FCA PS21/3 and PRA SS1/21 (operational resilience), WPB credit card servicing is an Important Business Service (IBS) with defined impact tolerances. In legacy, <code>OPENFIL</code> must run promptly after any fault so CICS files are never left closed into the UK business day. In the target relational database, reference reloads and read listings must execute without taking online colleague servicing offline.</td></tr>
+  <tr><td>NFR-04</td><td>Concurrency</td><td>Branches 031 (<code>TRANCATG</code>) and 032 (<code>TCATBALF</code>) run in parallel. <code>TCATBALF</code> uses <code>SHAREOPTIONS(2 3)</code> while <code>TRANTYPE</code> uses <code>SHAREOPTIONS(1 4)</code> (<code>TRANTYPE.jcl:42</code>, <code>TCATBALF.jcl:42</code>). <code>TCATBALF</code> must never execute concurrently with <code>POSTTRAN</code> or <code>INTCALC</code>.</td></tr>
+  <tr><td>NFR-05</td><td>Idempotency</td><td>Every job can be rerun cold from its first step without manual clean-up (section 6.3).</td></tr>
+  <tr><td>NFR-06</td><td>Record-keeping &amp; regulatory accuracy</td><td>Under FCA SYSC record-keeping rules, FCA CONC (including CONC 6.7 persistent-debt tracking), Consumer Duty (PRIN 2A) and s.78 of the Consumer Credit Act 1974 (periodic statements), transaction-code and category-balance reference data directly affect customer interest charges and statement accuracy. Reloads require approved unload provenance, pre/post record-count reconciliation and retained audit evidence.</td></tr>
+  <tr><td>NFR-07</td><td>Cardholder data protection (PCI DSS v4.0)</td><td><code>CBACT02C</code> and <code>CBACT03C</code> print clear-text 16-digit PANs (<code>CARD-NUM</code>) and <code>CARD-CVV-CD</code> to SYSOUT (<code>CVACT02Y.cpy:5</code>, <code>:7</code>). Under PCI DSS v4.0 Req. 3.3.1.2 (do not retain CVV after authorisation), Req. 3.4.1 (mask PAN on display), Req. 3.5.1 (render stored PAN unreadable), Req. 7 (least privilege) and Req. 10 (audit logging), the target listings must mask PANs, omit CVV and restrict output access (Q-08).</td></tr>
+  <tr><td>NFR-08</td><td>Personal data protection (UK GDPR / DPA 2018)</td><td><code>CBCUS01C</code> prints WPB personal customer names, addresses, phone numbers, government IDs, dates of birth and credit scores in clear text twice per customer (<code>CVCUS01Y.cpy:4-23</code>). Under UK GDPR Art. 5(1)(c) (data minimisation) and Art. 32 (security of processing) and the Data Protection Act 2018, target listings must mask or omit personal identifiers and enforce retention limits (assumption A-04).</td></tr>
+  <tr><td>NFR-09</td><td>Third-party &amp; outsourcing governance</td><td>Where sequential unloads or migrated cloud batch infrastructure rely on third-party or group service providers, controls must align with PRA SS2/21 (outsourcing and third-party risk management) and HSBC UK ring-fencing continuity requirements.</td></tr>
+  <tr><td>NFR-10</td><td>Output parity &amp; retention</td><td><code>READACCT</code> extracts are catalogued datasets replaced each run (no GDG); SYSOUT uses <code>MSGCLASS=H</code> in <code>READACCT</code> and <code>MSGCLASS=0</code> in the other read jobs. Target outputs must match legacy byte for byte until business owners formally retire the quirks in FR-14, FR-15 and FR-18.</td></tr>
+</table>
+
+<h2 id="interfaces">8. Interfaces &amp; data layouts</h2>
+<table>
+  <colgroup><col style="width:22%"><col style="width:40%"><col style="width:18%"><col style="width:20%"></colgroup>
+  <tr><th>Interface</th><th>Layout (copybook)</th><th>Producer</th><th>Consumer</th></tr>
+  <tr><td class="mono">TRANTYPE.PS &rarr; KSDS</td><td><code>CVTRA03Y</code> <code>TRAN-TYPE-RECORD</code> (60 bytes): <code>TRAN-TYPE X(02)</code> (key), <code>TRAN-TYPE-DESC X(50)</code>, filler 8.</td><td>Unknown unload (Q-09); <code>TRANTYPE</code> REPRO</td><td><code>TRANREPT</code> / <code>CBTRN03C</code> (<code>CBTRN03C.cbl:39</code>)</td></tr>
+  <tr><td class="mono">TRANCATG.PS &rarr; KSDS</td><td><code>CVTRA04Y</code> <code>TRAN-CAT-RECORD</code> (60 bytes): key <code>TRAN-TYPE-CD X(02)</code> + <code>TRAN-CAT-CD 9(04)</code>, <code>TRAN-CAT-TYPE-DESC X(50)</code>, filler 4.</td><td>Unknown unload (Q-09); <code>TRANCATG</code> REPRO</td><td><code>TRANREPT</code> / <code>CBTRN03C</code> (<code>CBTRN03C.cbl:45</code>)</td></tr>
+  <tr><td class="mono">TCATBALF.PS &rarr; KSDS</td><td><code>CVTRA01Y</code> <code>TRAN-CAT-BAL-RECORD</code> (50 bytes): key <code>TRANCAT-ACCT-ID 9(11)</code> + <code>TRANCAT-TYPE-CD X(02)</code> + <code>TRANCAT-CD 9(04)</code>, <code>TRAN-CAT-BAL S9(09)V99</code> (GBP), filler 22.</td><td>Unknown unload (Q-09); <code>TCATBALF</code> REPRO</td><td><code>POSTTRAN</code> / <code>CBTRN02C</code> (<code>CBTRN02C.cbl:57</code>), <code>INTCALC</code> / <code>CBACT04C</code> (<code>CBACT04C.cbl:28</code>)</td></tr>
+  <tr><td class="mono">ACCTDATA.VSAM.KSDS</td><td><code>CVACT01Y</code> <code>ACCOUNT-RECORD</code> (300 bytes; key <code>ACCT-ID 9(11)</code>). Credit card account balances and limits in GBP.</td><td>Outside this chain (<code>ACCTFILE</code>, <code>POSTTRAN</code>)</td><td><code>CBACT01C</code> (<code>CBACT01C.cbl:166</code>)</td></tr>
+  <tr><td class="mono">ACCTDATA.PSCOMP</td><td>FB 107 (inline FD <code>OUT-ACCT-REC</code>, <code>CBACT01C.cbl:57-69</code>): ID, status, balance, limits, dates (reissue reformatted), cycle credit, COMP-3 cycle debit, group ID.</td><td><code>CBACT01C</code> (<code>:242-243</code>)</td><td>None in repo</td></tr>
+  <tr><td class="mono">ACCTDATA.ARRYPS</td><td>FB 110 (inline FD <code>ARR-ARRAY-REC</code>, <code>CBACT01C.cbl:72-78</code>): account ID + 5 &times; (balance, COMP-3 cycle debit) + 4-byte filler.</td><td><code>CBACT01C</code> (<code>:263-264</code>)</td><td>None in repo</td></tr>
+  <tr><td class="mono">ACCTDATA.VBPS</td><td>VB 84 (<code>VBRC-REC1</code> 12 bytes / <code>VBRC-REC2</code> 39 bytes, <code>CBACT01C.cbl:123-130</code>): ID+status; ID+balance+credit limit+reissue year.</td><td><code>CBACT01C</code> (<code>:287-315</code>)</td><td>None in repo</td></tr>
+  <tr><td class="mono">CARDDATA.VSAM.KSDS</td><td><code>CVACT02Y</code> <code>CARD-RECORD</code> (150 bytes; key <code>CARD-NUM X(16)</code>). Card plastic PAN, CVV, embossed name, expiry.</td><td>Outside this chain (<code>CARDFILE</code>, online)</td><td><code>CBACT02C</code> (<code>CBACT02C.cbl:93</code>)</td></tr>
+  <tr><td class="mono">CUSTDATA.VSAM.KSDS</td><td><code>CVCUS01Y</code> <code>CUSTOMER-RECORD</code> (500 bytes; key <code>CUST-ID 9(09)</code>). WPB personal customer PII.</td><td>Outside this chain (<code>CUSTFILE</code>, online)</td><td><code>CBCUS01C</code> (<code>CBCUS01C.cbl:93</code>)</td></tr>
+  <tr><td class="mono">CARDXREF.VSAM.KSDS</td><td><code>CVACT03Y</code> <code>CARD-XREF-RECORD</code> (50 bytes; key <code>XREF-CARD-NUM X(16)</code>). Links PAN to customer and account.</td><td>Outside this chain (<code>XREFFILE</code>)</td><td><code>CBACT03C</code> (<code>CBACT03C.cbl:93</code>)</td></tr>
+  <tr><td class="mono">SYSOUT record listings</td><td>Labelled account blocks (<code>CBACT01C.cbl:200-213</code>) and raw copybook images (<code>CVACT01Y</code>, <code>CVACT02Y</code>, <code>CVCUS01Y</code>, <code>CVACT03Y</code>).</td><td><code>CBACT01C</code>, <code>CBACT02C</code>, <code>CBCUS01C</code>, <code>CBACT03C</code></td><td>Cards Operations, Card Account Servicing</td></tr>
+  <tr><td class="mono">WAITSTEP SYSIN</td><td><code>PARM-VALUE PIC X(8)</code>, columns 1&ndash;8 centiseconds (<code>00003600</code>) moved to <code>MVSWAIT-TIME PIC 9(8) COMP</code> (<code>COBSWAIT.cbl:30-38</code>).</td><td>In-stream JCL (<code>WAITSTEP.jcl:25-27</code>)</td><td><code>COBSWAIT</code></td></tr>
+  <tr><td class="mono">CODATECN-REC</td><td><code>CODATECN.cpy:17-52</code> (input/output date types, 20-byte dates, 38-byte error message).</td><td><code>CBACT01C</code> (<code>CBACT01C.cbl:223-231</code>)</td><td><code>COBDATFT</code> (<code>app/asm/COBDATFT.asm</code>)</td></tr>
+  <tr><td class="mono">SDSF ISFIN stream</td><td><code>/F CICSAWSA,'CEMT SET FIL(name ) CLO|OPE'</code> for 5 files (<code>CLOSEFIL.jcl:25-31</code>, <code>OPENFIL.jcl:25-31</code>).</td><td><code>CLOSEFIL</code>, <code>OPENFIL</code></td><td>CICS region <code>CICSAWSA</code></td></tr>
+</table>
+<p><strong>Key relationships:</strong> each credit card account (<code>ACCT-ID 9(11)</code>) may have multiple card plastics (<code>CARD-ACCT-ID</code>) and multiple category balances (<code>TRANCAT-ACCT-ID</code>); <code>CARDXREF</code> links each 16-digit PAN (<code>XREF-CARD-NUM</code>) to one WPB customer (<code>XREF-CUST-ID 9(09)</code>) and one credit card account (<code>XREF-ACCT-ID 9(11)</code>). <code>TCATBALF</code> transaction-type and category codes logically reference <code>TRANTYPE</code> and <code>TRANCATG</code>, though IDCAMS enforces no referential integrity on load.</p>
+
+<h2 id="security">9. Security &amp; access</h2>
+<table>
+  <colgroup><col style="width:26%"><col style="width:74%"></colgroup>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Job owner / RACF identity</td><td>CA-7 lists <code>OWNER= *NONE*</code> for every job (<code>CardDemo.ca7:181</code>, <code>:208</code>, <code>:236</code>, <code>:263</code>, <code>:290</code>, <code>:322</code>, <code>:359</code>, <code>:386</code>, <code>:413</code>, <code>:440</code>); job cards use <code>NOTIFY=&amp;SYSUID</code> except <code>READCUST.jcl:2</code>, which has the typo <code>NOTIFY=&amp;SYUID</code>. No RACF profiles exist in the repo; Cybersecurity &ndash; Identity &amp; Access Management (RACF) must provision a dedicated batch surrogate ID with ALTER on the three reference clusters, READ on the unloads and four masters, UPDATE on the <code>READACCT</code> extracts, and OPERCMDS / SDSF authority for <code>/F CICSAWSA</code>.</td></tr>
+  <tr><td>Sensitive data handled</td><td><strong>Cardholder data:</strong> clear-text 16-digit PAN (<code>CARD-NUM</code>) and 3-digit CVV (<code>CARD-CVV-CD</code>) printed by <code>READCARD</code> and PAN printed twice by <code>READXREF</code> (<code>CVACT02Y.cpy:5</code>, <code>:7</code>; <code>CVACT03Y.cpy:5</code>). <strong>Personal data (PII):</strong> full WPB customer record printed twice by <code>READCUST</code>, including names, addresses, phones, national/government ID (<code>CUST-SSN</code>, <code>CUST-GOVT-ISSUED-ID</code>), date of birth and credit score (<code>CVCUS01Y.cpy:4-23</code>). <strong>Financial data:</strong> credit limits, GBP account balances and category balances printed and extracted by <code>READACCT</code>.</td></tr>
+  <tr><td>Regulatory obligations</td><td>FCA CONC (including CONC 6.7 persistent debt), FCA Consumer Duty (PRIN 2A), FCA SYSC record-keeping and FCA PS21/3 operational resilience; PRA SS1/21 (operational resilience), PRA SS2/21 (outsourcing &amp; third-party risk) and UK ring-fencing; Consumer Credit Act 1974 s.78 (periodic statements); UK GDPR &amp; Data Protection Act 2018 (data minimisation and security of processing); PCI DSS v4.0 (Req. 3.3.1.2, 3.4.1, 3.5.1, 7, 10); Payment Services Regulations 2017 (where transaction codes classify card payments); Senior Managers &amp; Certification Regime (SM&amp;CR &mdash; accountable Senior Management Function for WPB Cards Technology and Operations).</td></tr>
+</table>
+
+<h3>HSBC UK owner teams (assumed, A-02)</h3>
+<table>
+  <colgroup><col style="width:36%"><col style="width:64%"></colgroup>
+  <tr><th>Team (assumed)</th><th>Responsibility</th></tr>
+  <tr><td>WPB Cards Technology &ndash; Batch Services</td><td>Job and application owner: JCL, COBOL/Assembler programs, record layouts and target Spring Batch modernisation.</td></tr>
+  <tr><td>Cards Operations</td><td>Run and support owner: CA-7 network execution, incident triage, reruns and manual <code>OPENFIL</code> recovery.</td></tr>
+  <tr><td>Card Account Servicing</td><td>Business owner: approves reload timing, especially any <code>TCATBALF</code> reset, and reviews master-file listings.</td></tr>
+  <tr><td>Cards Finance &amp; Regulatory Reporting</td><td>Approves transaction-code and balance-category changes and reconciles category-balance reloads for interest and regulatory reporting.</td></tr>
+  <tr><td>Cybersecurity &ndash; Identity &amp; Access Management (RACF)</td><td>Defines RACF dataset, SDSF/OPERCMDS and SYSOUT access profiles and governs PCI DSS v4.0 PAN/CVV controls.</td></tr>
+  <tr><td>Data Privacy Office</td><td>Governs UK GDPR / Data Protection Act 2018 PII masking, minimisation and retention for customer listings.</td></tr>
+  <tr><td>Operational Resilience</td><td>Governs FCA PS21/3 &amp; PRA SS1/21 IBS impact tolerances and online outage elimination during batch runs.</td></tr>
+</table>
+
+<h3>RACI matrix (assumed, A-02)</h3>
+<table class="raci">
+  <colgroup><col style="width:28%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col style="width:10%"></colgroup>
+  <tr><th>Activity</th><th>Batch Svcs</th><th>Cards Ops</th><th>Acct Svcg</th><th>Cards Fin.</th><th>Cyber / IAM</th><th>Data Privacy</th><th>Op. Res.</th></tr>
+  <tr><td>Approve reference unload &amp; reload</td><td>C</td><td>I</td><td>A</td><td>R</td><td>I</td><td>I</td><td>I</td></tr>
+  <tr><td>Execute chain, rerun &amp; manual OPENFIL</td><td>C</td><td>A / R</td><td>I</td><td>I</td><td>&ndash;</td><td>&ndash;</td><td>I</td></tr>
+  <tr><td>Review listings &amp; reconcile counts</td><td>C</td><td>R</td><td>A</td><td>R</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+  <tr><td>Change JCL / programs / target batch</td><td>A / R</td><td>C</td><td>C</td><td>C</td><td>C</td><td>C</td><td>C</td></tr>
+  <tr><td>Provision RACF &amp; PCI DSS PAN/CVV controls</td><td>R</td><td>I</td><td>I</td><td>&ndash;</td><td>A / R</td><td>C</td><td>&ndash;</td></tr>
+  <tr><td>Define UK GDPR PII masking &amp; retention</td><td>R</td><td>I</td><td>C</td><td>&ndash;</td><td>C</td><td>A / R</td><td>&ndash;</td></tr>
+  <tr><td>Assure IBS impact tolerance &amp; availability</td><td>R</td><td>R</td><td>C</td><td>I</td><td>&ndash;</td><td>&ndash;</td><td>A</td></tr>
+</table>
+
+<h2 id="target">10. Target-state mapping</h2>
+<p>Target code lives under <code>migration/carddemo/backend</code> (Java paths below are relative to <code>src/main/java/com/carddemo/</code> and tests to <code>src/test/java/com/carddemo/</code> unless shown in full). Migrated Spring Batch jobs exit <code>0</code> on completion and <code>12</code> on failure (<code>batch/BatchJobLauncher.java:46</code>). Overall architecture is documented in <code>docs/migration/CardDemo_target_state.md</code>.</p>
+<table>
+  <colgroup><col style="width:20%"><col style="width:14%"><col style="width:41%"><col style="width:25%"></colgroup>
+  <tr><th>Legacy asset</th><th>Disposition</th><th>Target component</th><th>Test evidence</th></tr>
+  <tr><td class="mono">CLOSEFIL, CLOSEFIL1, CLOSEFIL2, OPENFIL (SDSF / CEMT)</td><td>Retire</td><td>Removed; the target relational database (PostgreSQL) requires no file quiescing before batch runs (<code>docs/migration/streams/OperationsChain/OperationsChain_functional_requirement.md:41</code>, FR-OC-20).</td><td><code>batch/operations/FileControlJobsRemovedTest.java</code> (<code>noFileOpenOrCloseJobExistsInTheTarget</code>)</td></tr>
+  <tr><td class="mono">WAITSTEP (COBSWAIT + MVSWAIT + ASMWAIT)</td><td>Rewrite</td><td>Spring Batch job <code>WAITSTEP</code> (<code>batch/operations/WaitStepJobConfiguration.java:72</code>), <code>WaitControlCard.java</code>, packaged control card <code>src/main/resources/ctl/WAITSTEP.sysin</code> (<code>00003600</code>).</td><td><code>batch/operations/WaitStepJobTest.java</code>, <code>WaitControlCardTest.java</code></td></tr>
+  <tr><td class="mono">CA-7 network SCHID 030 / 031 / 032</td><td>Rewrite (contract only; no scheduler migrated)</td><td>Machine-readable trigger list in <code>batch/operations/OperationsChainSchedule.java:61-76</code> (segments <code>ReferenceDataReload</code> and <code>FilePrints</code>) and prose contract in <code>docs/migration/streams/OperationsChain/OperationsChain_orchestration_contract.md</code>.</td><td><code>batch/operations/OperationsChainScheduleTest.java</code> (<code>ca7GraphMatchesTheLjobListing</code>, <code>contractDocumentListsEveryTrigger</code>)</td></tr>
+  <tr><td class="mono">TRANTYPE, TRANCATG, TCATBALF jobs</td><td>Not yet migrated (partial)</td><td>No standalone Spring Batch job named <code>TRANTYPE</code>, <code>TRANCATG</code> or <code>TCATBALF</code> exists. Their data is loaded only as steps <code>LOADTRTP</code>, <code>LOADTRCT</code> and <code>LOADTCAT</code> inside <code>DATALOAD</code> (<code>batch/dataload/DataLoadJobConfiguration.java:92-103</code>). <strong>Critical gap:</strong> <code>DATALOAD</code> step <code>PREDEL</code> deletes all nine master and reference tables &mdash; including <code>accounts</code>, <code>cards</code>, <code>customers</code>, <code>card_xref</code> and <code>daily_transactions</code> (<code>DataLoadJobConfiguration.java:65-68</code>, <code>:107-115</code>). There is no reference-only reload, so running <code>DATALOAD</code> to refresh reference data wipes live customer and card data (Q-07).</td><td><code>batch/dataload/DataLoadJobTest.java</code> (<code>loadsEveryMasterFileFromTheAsciiUnloads</code> &mdash; whole-estate load only; reference-only reload: not yet migrated)</td></tr>
+  <tr><td class="mono">TRANTYPE / TRANCATG / TCATBALF KSDS</td><td>Rewrite</td><td>Tables <code>transaction_types</code> (<code>V1__baseline_carddemo_estate.sql:136</code>), <code>transaction_categories</code> (<code>:143</code>) and <code>transaction_category_balances</code> (<code>:118</code>) in <code>src/main/resources/db/migration/</code>.</td><td><code>DataLoadJobTest.java</code></td></tr>
+  <tr><td class="mono">EBCDIC <code>.PS</code> unloads</td><td>Retire</td><td>Replaced by ASCII unloads <code>trantype.txt</code>, <code>trancatg.txt</code> and <code>tcatbal.txt</code> under <code>app/data/ASCII/</code>, read by <code>DATALOAD</code> (<code>DataLoadJobConfiguration.java:99-102</code>).</td><td><code>DataLoadJobTest.java</code></td></tr>
+  <tr><td class="mono">READACCT / CBACT01C (+ COBDATFT, CODATECN)</td><td>Rewrite</td><td>Spring Batch job <code>READACCT</code> (<code>batch/filereads/ReadAcctJobConfiguration.java:39</code>, <code>:68</code>) with <code>PREDEL</code> + <code>STEP05</code>, <code>AccountExtractBuilder.java</code>, <code>AccountExtractWriter.java</code>, <code>AccountPrintWriter.java</code>, <code>LegacyDateFormatter.java</code>. Stream docs in <code>docs/migration/streams/FileReadUtilities/</code>.</td><td><code>batch/filereads/ReadAcctJobTest.java</code>, <code>AccountExtractBuilderTest.java</code>, <code>LegacyDateFormatterTest.java</code>, <code>CobolPictureTest.java</code></td></tr>
+  <tr><td class="mono">READCARD / CBACT02C</td><td>Rewrite</td><td>Spring Batch job <code>READCARD</code> (<code>batch/filereads/ReadCardJobConfiguration.java:22</code>, <code>:43</code>), sharing <code>RecordPrintWriter.java</code>, <code>RecordImages.java</code>, <code>PrintSteps.java</code>.</td><td><code>batch/filereads/ReadCardJobTest.java</code>, <code>RecordImagesTest.java</code>, <code>PrintWriterBehaviourTest.java</code>, <code>EmptyInputJobTest.java</code></td></tr>
+  <tr><td class="mono">READCUST / CBCUS01C</td><td>Rewrite</td><td>Spring Batch job <code>READCUST</code> (<code>batch/filereads/ReadCustJobConfiguration.java:22</code>, <code>:43</code>).</td><td><code>batch/filereads/ReadCustJobTest.java</code></td></tr>
+  <tr><td class="mono">READXREF / CBACT03C</td><td>Rewrite</td><td>Spring Batch job <code>READXREF</code> (<code>batch/filereads/ReadXrefJobConfiguration.java:22</code>, <code>:43</code>).</td><td><code>batch/filereads/ReadXrefJobTest.java</code></td></tr>
+  <tr><td class="mono">CEE3ABD U0999 &amp; file-status display</td><td>Rewrite</td><td><code>batch/filereads/FileReadAbend.java</code> (<code>ABEND_CODE = "0999"</code>, <code>:15</code>) and <code>IoStatusFormatter.java</code>.</td><td><code>FileReadAbendTest.java</code>, <code>IoStatusFormatterTest.java</code>, <code>FileReadJobLaunchTest.java</code></td></tr>
+  <tr><td class="mono">ACCTDATA / CARDDATA / CUSTDATA / CARDXREF KSDS</td><td>Rewrite</td><td>Tables <code>accounts</code> (<code>V1__baseline_carddemo_estate.sql:17</code>), <code>customers</code> (<code>:34</code>), <code>cards</code> (<code>:57</code>) and <code>card_xref</code> (<code>:70</code>).</td><td><code>DataLoadJobTest.java</code>, <code>FileReadJobLaunchTest.java</code></td></tr>
+  <tr><td class="mono">ACCTDATA.PSCOMP / .ARRYPS / .VBPS</td><td>Rewrite</td><td>Sequential output files written by <code>batch/filereads/AccountExtractWriter.java</code> and <code>FileReadOutputs.java</code>.</td><td><code>ReadAcctJobTest.java</code> (<code>writesFixedAndVariableLengthOutputRecords</code>)</td></tr>
+  <tr><td class="mono">PAN / CVV / PII masking in listings</td><td>Not yet migrated</td><td>Target <code>READ*</code> jobs reproduce legacy clear-text output for parity; no PCI DSS v4.0 or UK GDPR masking is implemented in <code>batch/filereads</code> (Q-08).</td><td>None</td></tr>
+</table>
+
+<h2 id="open">11. Assumptions, technical debt &amp; open questions</h2>
+<table class="open">
+  <colgroup><col style="width:7%"><col style="width:12%"><col style="width:55%"><col style="width:18%"><col style="width:8%"></colgroup>
+  <tr><th>ID</th><th>Type</th><th>Description</th><th>Owner</th><th>Status</th></tr>
+  <tr><td>A-01</td><td>Assumption</td><td>The HSBC UK Bank plc (WPB UK credit cards, GBP) domain reading of CardDemo is an assumption: <code>CUSTDATA</code> = WPB personal customer, <code>ACCTDATA</code> = credit card account, <code>CARDDATA</code> = card plastic / PAN, <code>CARDXREF</code> = card-to-account-to-customer link, <code>TRANSACT</code> = card transactions, <code>TRANTYPE</code> / <code>TRANCATG</code> = HSBC UK transaction codes and balance categories, <code>TCATBALF</code> = balances by category. Legacy identifiers are preserved verbatim.</td><td>Card Account Servicing</td><td>Open</td></tr>
+  <tr><td>A-02</td><td>Assumption</td><td>HSBC UK owner team names in the meta grid and section 9 (WPB Cards Technology &ndash; Batch Services, Cards Operations, Card Account Servicing, Cards Finance &amp; Regulatory Reporting, Cybersecurity &ndash; Identity &amp; Access Management (RACF), Data Privacy Office, Operational Resilience) and the proposed High / IBS-supporting criticality are assumed; the repo names no owner.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td>A-03</td><td>Assumption</td><td>The CA-7 blocks at <code>CardDemo.ca7:159-455</code> are treated as a single network; because every <code>CLOSEFIL</code> trigger shares SCHID=030 with sibling networks, boundaries are inferred from listing order.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td>A-04</td><td>Assumption</td><td>Audit-log, SYSOUT and unload retention periods follow HSBC UK Group Records Management policy (aligned to FCA SYSC and UK GDPR); the policy is not in the repo.</td><td>Data Privacy Office</td><td>Open</td></tr>
+  <tr><td>Q-01</td><td>Question</td><td><code>CLOSEFIL1</code> (031) and <code>CLOSEFIL2</code> (032) have no JCL members in <code>app/jcl</code>; CA-7 maps both to member <code>CLOSEFIL</code> (<code>CardDemo.ca7:225</code>, <code>:252</code>), re-closing files already closed. Confirm they are redundant aliases and can be retired alongside <code>CLOSEFIL</code>.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td>Q-02</td><td>Question</td><td>CA-7 and Control-M disagree on the daily chain (CA-7 SCHID=030: <code>CLOSEFIL&rarr;CBPAUP0J&rarr;POSTTRAN&rarr;WAITSTEP&rarr;OPENFIL</code>; Control-M: <code>CLOSEFIL&rarr;TRANBKP&rarr;WAITSTEP&rarr;OPENFIL</code>), and this reference-load network exists only in CA-7. Confirm the authoritative production scheduler and where this chain sits relative to daily posting and month-end interest.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td>Q-03</td><td>Debt</td><td>Both branch <code>WAITSTEP</code> jobs trigger <code>CLOSEFIL (030)</code> independently (<code>CardDemo.ca7:303</code>, <code>:335</code>) with no AND-join, so the <code>READACCT&rarr;READXREF&rarr;OPENFIL</code> sequence can be triggered twice per run. Add an explicit AND-join in the target scheduler so master-file reads run once after both branches finish.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td>Q-04</td><td>Question</td><td>No CA-7 trigger has an RC qualifier and no JCL step codes <code>COND=</code>. Confirm that a non-zero IDCAMS RC (8 or 12) in <code>TRANTYPE</code>, <code>TRANCATG</code> or <code>TCATBALF</code> must halt downstream master reads and alert Cards Operations.</td><td>Cards Operations</td><td>Open</td></tr>
+  <tr><td>Q-05</td><td>Debt</td><td><code>CBCUS01C</code> and <code>CBACT03C</code> print every record twice (<code>:78</code> and <code>:96</code>), whereas <code>CBACT02C</code> prints once (<code>:96</code> commented out). Confirm whether to fix duplicate printing in the target after parity sign-off.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td>Q-06</td><td>Debt</td><td><code>CBACT01C</code> sets <code>OUT-ACCT-CURR-CYC-DEBIT</code> to literal <code>2525.00</code> when source cycle debit is zero and leaves it unassigned otherwise (<code>CBACT01C.cbl:236-238</code>), writes hardcoded constants into <code>ARRYPS</code> (<code>:256-260</code>), and never explicitly closes its three output files (<code>:388-404</code>). Confirm whether the extracts have any real HSBC UK consumer or can be retired.</td><td>Card Account Servicing</td><td>Open</td></tr>
+  <tr><td>Q-07</td><td>Debt</td><td><strong>Target-state gap:</strong> no standalone reference-only reload job exists in <code>migration/carddemo/backend</code>. <code>DATALOAD</code>&rsquo;s <code>PREDEL</code> clears all nine master and reference tables (<code>DataLoadJobConfiguration.java:65-68</code>), so running it to refresh reference data wipes live customer, card, account and transaction data. Decide whether dedicated <code>TRANTYPE</code> / <code>TRANCATG</code> / <code>TCATBALF</code> jobs must be built before cut-over, and whether <code>TCATBALF</code> should ever be reloadable in live production.</td><td>Card Account Servicing / Cards Finance &amp; Regulatory Reporting</td><td>Open</td></tr>
+  <tr><td>Q-08</td><td>Debt</td><td><code>READCARD</code>, <code>READCUST</code> and <code>READXREF</code> print clear-text PAN, CVV, national/government IDs, dates of birth and customer PII to SYSOUT, and the target Spring Batch jobs preserve this for parity. Agree masking / redaction rules to meet PCI DSS v4.0 and UK GDPR / DPA 2018 before production use.</td><td>Cybersecurity &ndash; Identity &amp; Access Management (RACF) / Data Privacy Office</td><td>Open</td></tr>
+  <tr><td>Q-09</td><td>Question</td><td>No job in the repo produces <code>TRANTYPE.PS</code>, <code>TRANCATG.PS</code> or <code>TCATBALF.PS</code> (the shipped files live in <code>app/data/EBCDIC</code>). Confirm the authoritative upstream source (e.g. <code>TRANEXTR</code> from DB2 for types/categories) and approval workflow.</td><td>Cards Finance &amp; Regulatory Reporting</td><td>Open</td></tr>
+  <tr><td>Q-10</td><td>Debt</td><td><code>scripts/run_full_batch.sh:35-38</code> submits <code>TCATBALF</code> before <code>TRANTYPE</code>, omits <code>TRANCATG</code> and all <code>READ*</code> jobs, and sleeps instead of checking return codes. Retire or align with the authoritative schedule.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td>Q-11</td><td>Debt</td><td><code>README.md:313</code> and <code>:318</code> incorrectly list <code>CLOSEFIL</code> and <code>OPENFIL</code> as <code>IEFBR14</code>; both JCL members run <code>PGM=SDSF</code> with CEMT commands. Update the README.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td>Q-12</td><td>Debt</td><td><code>docs/migration/CardDemo_inventory.md:83-84</code> draws an incorrect <code>OPENFIL&rarr;TRANTYPE</code> edge and omits <code>WAITSTEP</code>s (and <code>:142</code> places FileReadUtilities after posting). Additionally, <code>CLOSEFIL</code> triggers three separate networks under SCHID=030 (<code>CardDemo.ca7:43</code>, <code>:162</code>, <code>:468</code>). Correct the inventory and confirm CA-7 network separation.</td><td>WPB Cards Technology &ndash; Batch Services / Cards Operations</td><td>Open</td></tr>
+  <tr><td>Q-13</td><td>Debt</td><td><code>READCUST.jcl:2</code> has a typo (<code>NOTIFY=&amp;SYUID</code> instead of <code>&amp;SYSUID</code>); <code>READACCT.jcl:1-2</code> uses <code>REGION=8M,MSGCLASS=H</code> whereas other members use <code>MSGCLASS=0</code> and CA-7 lists <code>REGION=4096K,MSGCLASS=A</code>; <code>WAITSTEP.jcl:20</code> comments say &ldquo;PARM&rdquo; while <code>COBSWAIT</code> reads <code>SYSIN</code>.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+  <tr><td>Q-14</td><td>Question</td><td>Run window, calendar, frequency, IBS impact tolerance, production volumes and RACF job owner are absent from the repo (<code>CardDemo.ca7:174-185</code>). Supply operational SLAs and security profiles.</td><td>Operational Resilience / Cybersecurity &ndash; Identity &amp; Access Management (RACF)</td><td>Open</td></tr>
+  <tr><td>Q-15</td><td>Debt</td><td><code>CLOSEFIL</code> closes five CICS files but leaves <code>CARDDAT</code> and <code>CUSTDAT</code> open while <code>READCARD</code> and <code>READCUST</code> read them with <code>DISP=SHR</code>; the three reference files it brackets are not CICS files at all; and SDSF does not surface CEMT return codes. Confirm whether legacy read consistency is acceptable until cut-over to PostgreSQL.</td><td>WPB Cards Technology &ndash; Batch Services</td><td>Open</td></tr>
+</table>
+
+<footer>
+  <div class="legal">
+    Functional Requirement Document &mdash; ReferenceLoadAndFileReads (CARDDEMO), aws-mainframe-modernization-carddemo, branch <code>devin/carddemo-integration</code>. Part of the HSBC UK FRD set (<a href="index.html">index</a>).<br>
+    Classification: INTERNAL. &copy; HSBC UK Bank plc. For internal use only.
+  </div>
+  <div class="brand">
+    <svg viewBox="0 0 400 200" role="img" aria-label="HSBC">
+      <polygon points="0,100 100,0 100,200" fill="#db0011"/>
+      <polygon points="400,100 300,0 300,200" fill="#db0011"/>
+      <polygon points="100,0 300,0 200,100" fill="#db0011"/>
+      <polygon points="100,200 300,200 200,100" fill="#db0011"/>
+      <polygon points="100,0 200,100 100,200" fill="#ffffff"/>
+      <polygon points="300,0 200,100 300,200" fill="#ffffff"/>
+    </svg>
+    <span class="wordmark">HSBC UK</span>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
